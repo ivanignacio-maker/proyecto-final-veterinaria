@@ -178,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
             <div>
                 <label for="turnoDni">DNI del cliente</label>
                 <div class="turno-dni-row">
-                    <input id="turnoDni" name="dni" value="<?= e($form['dni']) ?>" placeholder="Ej. 30123456" inputmode="numeric" autocomplete="off" required>
+                    <input id="turnoDni" name="dni" value="<?= e($form['dni']) ?>" placeholder="Ej. 30123456" inputmode="numeric" autocomplete="off" data-demo-value="464646" required>
                     <button type="button" class="btn secondary" id="turnoBuscar">
                         <i class="fa-solid fa-magnifying-glass"></i> Buscar
                     </button>
@@ -195,7 +195,7 @@ require __DIR__ . '/../includes/header.php';
             <div>
                 <label for="turnoFechaDay">Fecha y hora</label>
                 <?php // Solo los días y horarios de atención de la clínica (includes/horarios.php) ?>
-                <input type="datetime-local" id="turnoFecha" name="appointment_at" <?= schedule_data_attrs($schedule) ?> data-taken="<?= e(implode(',', $takenSlots)) ?>" value="<?= e($form['appointment_at']) ?>" required>
+                <input type="datetime-local" id="turnoFecha" name="appointment_at" <?= schedule_data_attrs($schedule) ?> data-demo-day="15" data-taken="<?= e(implode(',', $takenSlots)) ?>" value="<?= e($form['appointment_at']) ?>" required>
                 <?php if ($schedule['label'] !== ''): ?>
                     <small class="muted" style="display: block; margin-top: 6px; font-size: 12px;"><i class="fa-regular fa-clock"></i> Atienden <?= e($schedule['label']) ?></small>
                 <?php endif; ?>

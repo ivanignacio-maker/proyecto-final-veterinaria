@@ -18,17 +18,28 @@ if (!defined('SUPPORT_EMAIL')) define('SUPPORT_EMAIL', 'soporte@vetcompartido.co
 /* ------------------------------------------------------------------ */
 
 /**
- * Planes y precios en pesos argentinos. Es la ÚNICA fuente del importe que se cobra:
- * el navegador solo envía "mensual" o "anual", nunca el precio.
- * (Los mismos valores que muestra planes.php: $34.000/mes, o $27.200/mes con facturación anual.)
+ * El importe que se cobra se conserva en pesos argentinos; el sitio muestra también
+ * los valores en USD de la presentación. El navegador solo envía "mensual" o "anual".
  */
 function plan_catalog(): array {
     return [
         'clinicas' => [
             'name'    => 'Plan Clínicas Pro',
             'billing' => [
-                'mensual' => ['label' => 'Mensual',                    'amount' => 34000,       'detail' => '$34.000 por mes'],
-                'anual'   => ['label' => 'Anual (20% de descuento)',   'amount' => 27200 * 12,  'detail' => '$27.200 por mes, un solo pago de $326.400'],
+                'mensual' => [
+                    'label' => 'Mensual',
+                    'amount' => 34000,
+                    'display_monthly' => '21,66',
+                    'display_total' => 'USD 259,92 al año',
+                    'detail' => 'Pago en Mercado Pago: ARS $34.000 al mes',
+                ],
+                'anual'   => [
+                    'label' => 'Anual (20% de descuento)',
+                    'amount' => 326400,
+                    'display_monthly' => '17,32',
+                    'display_total' => 'USD 207,90 al año',
+                    'detail' => 'Pago en Mercado Pago: ARS $326.400 en un pago',
+                ],
             ],
         ],
     ];

@@ -51,26 +51,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $exists = $pdo->prepare('SELECT id FROM medications WHERE clinic_id = ? AND name = ? LIMIT 1');
             $exists->execute([$clinicId, $name]);
             if ($exists->fetchColumn()) {
-                throw new InvalidArgumentException('Ese medicamento ya existe. Elegilo en “Agregar unidades” para aumentar su stock.');
+                throw new InvalidArgumentException('Ese producto ya existe. Elegilo en “Agregar unidades” para aumentar su stock.');
             }
 
             $insert = $pdo->prepare('INSERT INTO medications (clinic_id, name, quantity, last_restock_quantity) VALUES (?, ?, ?, ?)');
             $insert->execute([$clinicId, $name, $quantity, $quantity]);
             $medicationId = (int)$pdo->lastInsertId();
             audit_log('medication', $medicationId, 'created', ['name' => $name, 'initial_quantity' => $quantity]);
-            flash('Medicamento agregado al inventario.');
+            flash('Producto agregado al inventario.');
         } elseif ($action === 'restock') {
             $medicationId = $postedInteger('restock_medication_id', 1);
             $quantityToAdd = $postedInteger('restock_quantity', 1);
             if ($medicationId === false || $quantityToAdd === false) {
-                throw new InvalidArgumentException('Elegí un medicamento e indicá cuántas unidades querés agregar.');
+                throw new InvalidArgumentException('Elegí un producto e indicá cuántas unidades querés agregar.');
             }
 
             $pdo->beginTransaction();
             $find = $pdo->prepare('SELECT id, name, quantity FROM medications WHERE id = ? AND clinic_id = ? FOR UPDATE');
             $find->execute([$medicationId, $clinicId]);
             $medication = $find->fetch();
-            if (!$medication) throw new InvalidArgumentException('El medicamento seleccionado no pertenece al stock de esta veterinaria.');
+            if (!$medication) throw new InvalidArgumentException('El producto seleccionado no pertenece al stock de esta veterinaria.');
             $previousQuantity = (int)$medication['quantity'];
             if ($quantityToAdd > 2147483647 - $previousQuantity) {
                 throw new InvalidArgumentException('La cantidad supera el máximo que puede guardar el inventario.');
@@ -91,14 +91,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $medicationId = $postedInteger('subtract_medication_id', 1);
             $quantityToSubtract = $postedInteger('subtract_quantity', 1);
             if ($medicationId === false || $quantityToSubtract === false) {
-                throw new InvalidArgumentException('Elegí un medicamento e indicá cuántas unidades querés restar.');
+                throw new InvalidArgumentException('Elegí un producto e indicá cuántas unidades querés restar.');
             }
 
             $pdo->beginTransaction();
             $find = $pdo->prepare('SELECT id, name, quantity FROM medications WHERE id = ? AND clinic_id = ? FOR UPDATE');
             $find->execute([$medicationId, $clinicId]);
             $medication = $find->fetch();
-            if (!$medication) throw new InvalidArgumentException('El medicamento seleccionado no pertenece al stock de esta veterinaria.');
+            if (!$medication) throw new InvalidArgumentException('El producto seleccionado no pertenece al stock de esta veterinaria.');
             $previousQuantity = (int)$medication['quantity'];
             if ($quantityToSubtract > $previousQuantity) {
                 throw new InvalidArgumentException('No podés restar más unidades de las que hay disponibles (' . $previousQuantity . ').');
@@ -127,7 +127,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $find = $pdo->prepare('SELECT id, name FROM medications WHERE id = ? AND clinic_id = ? LIMIT 1');
             $find->execute([$medicationId, $clinicId]);
             $medication = $find->fetch();
-            if (!$medication) throw new InvalidArgumentException('El medicamento seleccionado no pertenece al stock de esta veterinaria.');
+            if (!$medication) throw new InvalidArgumentException('El producto seleccionado no pertenece al stock de esta veterinaria.');
 
             $update = $pdo->prepare('UPDATE medications SET brand = ?, purpose = ? WHERE id = ? AND clinic_id = ?');
             $update->execute([$brand !== '' ? $brand : null, $purpose !== '' ? $purpose : null, $medicationId, $clinicId]);
@@ -139,13 +139,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('Se actualizaron los datos de ' . $medication['name'] . '.');
         } elseif ($action === 'delete') {
             $medicationId = $postedInteger('delete_medication_id', 1);
-            if ($medicationId === false) throw new InvalidArgumentException('Elegí un medicamento para eliminar.');
+            if ($medicationId === false) throw new InvalidArgumentException('Elegí un producto para eliminar.');
 
             $pdo->beginTransaction();
             $find = $pdo->prepare('SELECT id, name, quantity FROM medications WHERE id = ? AND clinic_id = ? FOR UPDATE');
             $find->execute([$medicationId, $clinicId]);
             $medication = $find->fetch();
-            if (!$medication) throw new InvalidArgumentException('El medicamento seleccionado no pertenece al stock de esta veterinaria.');
+            if (!$medication) throw new InvalidArgumentException('El producto seleccionado no pertenece al stock de esta veterinaria.');
 
             // Mantener una copia del nombre en el historial antes de borrar la fila del inventario.
             $preserveHistory = $pdo->prepare(
@@ -159,7 +159,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             $delete = $pdo->prepare('DELETE FROM medications WHERE id = ? AND clinic_id = ?');
             $delete->execute([$medicationId, $clinicId]);
-            if ($delete->rowCount() !== 1) throw new InvalidArgumentException('No se pudo eliminar el medicamento del inventario.');
+            if ($delete->rowCount() !== 1) throw new InvalidArgumentException('No se pudo eliminar el producto del inventario.');
             $pdo->commit();
 
             audit_log('medication', (int)$medicationId, 'deleted', [
@@ -167,7 +167,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'quantity_at_deletion' => (int)$medication['quantity'],
                 'consultations_preserved' => $preservedConsultations,
             ]);
-            flash('Medicamento eliminado del inventario. Se conservó su nombre en ' . $preservedConsultations . ' consultas anteriores.');
+            flash('Producto eliminado del inventario. Se conservó su nombre en ' . $preservedConsultations . ' consultas anteriores.');
         } else {
             throw new InvalidArgumentException('La acción solicitada no es válida.');
         }
@@ -185,11 +185,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$query = $pdo->prepare('SELECT id, name, brand, purpose, quantity, last_restock_quantity FROM medications WHERE clinic_id = ? ORDER BY name');
+$query = $pdo->prepare('SELECT id, name, brand, purpose, quantity, last_restock_quantity, created_at FROM medications WHERE clinic_id = ? ORDER BY name');
 $query->execute([$clinicId]);
 $medications = $query->fetchAll();
 
-$pageTitle = 'Stock de medicamentos';
+$pageTitle = 'Stock de productos';
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -205,7 +205,11 @@ require __DIR__ . '/../includes/header.php';
     .stock-action-card > form > input[type="number"] { margin-bottom: 12px; }
     .stock-action-card > form > button { align-self: stretch; width: 100%; justify-content: center; min-height: 48px; margin-top: auto; white-space: nowrap; }
     .stock-table-wrap { overflow-x: auto; }
-    .stock-table-wrap table { min-width: 900px; }
+    .stock-table-wrap table { min-width: 1040px; }
+    .stock-sort-button { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; color: inherit; font: inherit; text-transform: inherit; cursor: pointer; }
+    .stock-sort-button:hover { color: var(--green); }
+    .stock-sort-button i { font-size: 10px; opacity: .72; }
+    .stock-sort-button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 3px; }
     .stock-delete-form { display: flex; align-items: center; gap: 10px; min-width: 250px; }
     .stock-delete-form select { min-width: 0; }
     .stock-delete-form button { flex: 0 0 auto; }
@@ -243,17 +247,17 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <section class="panel">
-    <h1><i class="fa-solid fa-pills" style="color: var(--green); margin-right: 8px;" aria-hidden="true"></i>Stock de medicamentos</h1>
-    <p class="muted">Agregá medicamentos, reponé unidades, editá sus datos o quitá productos del inventario de tu veterinaria.</p>
+    <h1><i class="fa-solid fa-boxes-stacked" style="color: var(--green); margin-right: 8px;" aria-hidden="true"></i>Stock de productos</h1>
+    <p class="muted">Agregá productos, reponé unidades, editá sus datos o quitá productos del inventario de tu veterinaria.</p>
 
     <div class="stock-actions-grid">
         <article class="card stock-action-card">
-            <h2><i class="fa-solid fa-circle-plus" style="color: var(--green); margin-right: 7px;" aria-hidden="true"></i>Nuevo medicamento</h2>
-            <p class="muted">Registrá un medicamento y su cantidad inicial.</p>
+            <h2><i class="fa-solid fa-circle-plus" style="color: var(--green); margin-right: 7px;" aria-hidden="true"></i>Nuevo producto</h2>
+            <p class="muted">Registrá un producto y su cantidad inicial.</p>
             <form method="post">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="create">
-                <label for="new-medication-name">Nombre del medicamento</label>
+                <label for="new-medication-name">Nombre del producto</label>
                 <input id="new-medication-name" name="name" maxlength="180" value="<?= e($oldName) ?>" required>
                 <label for="initial-quantity">Cantidad inicial</label>
                 <input id="initial-quantity" type="number" name="initial_quantity" min="0" max="2147483647" value="<?= e($oldInitialQuantity !== '' ? $oldInitialQuantity : '0') ?>" required>
@@ -267,16 +271,16 @@ require __DIR__ . '/../includes/header.php';
             <form method="post">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="restock">
-                <label for="restock-medication">Medicamento</label>
+                <label for="restock-medication">Producto</label>
                 <select id="restock-medication" name="restock_medication_id" required <?= !$medications ? 'disabled' : '' ?>>
-                    <option value="">Elegí un medicamento</option>
+                    <option value="">Elegí un producto</option>
                     <?php foreach ($medications as $medication): ?>
                         <option value="<?= (int)$medication['id'] ?>" <?= $oldRestockId === (string)$medication['id'] ? 'selected' : '' ?>><?= e($medication['name']) ?> · stock: <?= (int)$medication['quantity'] ?></option>
                     <?php endforeach; ?>
                 </select>
                 <label for="restock-quantity">Unidades a agregar</label>
                 <input id="restock-quantity" type="number" name="restock_quantity" min="1" max="2147483647" value="<?= e($oldRestockQuantity) ?>" required <?= !$medications ? 'disabled' : '' ?>>
-                <?php if (!$medications): ?><p class="muted">Primero agregá un medicamento al inventario.</p><?php endif; ?>
+                <?php if (!$medications): ?><p class="muted">Primero agregá un producto al inventario.</p><?php endif; ?>
                 <button class="btn primary" type="submit" <?= !$medications ? 'disabled' : '' ?>><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>Sumar</button>
             </form>
         </article>
@@ -287,34 +291,34 @@ require __DIR__ . '/../includes/header.php';
             <form method="post">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="subtract">
-                <label for="subtract-medication">Medicamento</label>
+                <label for="subtract-medication">Producto</label>
                 <select id="subtract-medication" name="subtract_medication_id" required <?= !$medications ? 'disabled' : '' ?>>
-                    <option value="">Elegí un medicamento</option>
+                    <option value="">Elegí un producto</option>
                     <?php foreach ($medications as $medication): ?>
                         <option value="<?= (int)$medication['id'] ?>" <?= $oldSubtractId === (string)$medication['id'] ? 'selected' : '' ?>><?= e($medication['name']) ?> · stock: <?= (int)$medication['quantity'] ?></option>
                     <?php endforeach; ?>
                 </select>
                 <label for="subtract-quantity">Unidades a restar</label>
                 <input id="subtract-quantity" type="number" name="subtract_quantity" min="1" max="2147483647" value="<?= e($oldSubtractQuantity) ?>" required <?= !$medications ? 'disabled' : '' ?>>
-                <?php if (!$medications): ?><p class="muted">Primero agregá un medicamento al inventario.</p><?php endif; ?>
+                <?php if (!$medications): ?><p class="muted">Primero agregá un producto al inventario.</p><?php endif; ?>
                 <button class="btn secondary" type="submit" <?= !$medications ? 'disabled' : '' ?>><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Restar</button>
             </form>
         </article>
 
         <article class="card stock-action-card">
-            <h2><i class="fa-solid fa-trash-can" style="color: var(--red); margin-right: 7px;" aria-hidden="true"></i>Eliminar medicamento</h2>
+            <h2><i class="fa-solid fa-trash-can" style="color: var(--red); margin-right: 7px;" aria-hidden="true"></i>Eliminar producto</h2>
             <p class="muted">La confirmación evita quitar un producto por error. Las consultas conservarán su nombre.</p>
             <form method="post" id="delete-medication-form">
                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="delete">
-                <label for="delete-medication">Medicamento</label>
+                <label for="delete-medication">Producto</label>
                 <select id="delete-medication" name="delete_medication_id" required <?= !$medications ? 'disabled' : '' ?>>
-                    <option value="">Elegí un medicamento</option>
+                    <option value="">Elegí un producto</option>
                     <?php foreach ($medications as $medication): ?>
                         <option value="<?= (int)$medication['id'] ?>" <?= $oldDeleteId === (string)$medication['id'] ? 'selected' : '' ?>><?= e($medication['name']) ?> · <?= (int)$medication['quantity'] ?> unidades</option>
                     <?php endforeach; ?>
                 </select>
-                <?php if (!$medications): ?><p class="muted">No hay medicamentos para eliminar.</p><?php endif; ?>
+                <?php if (!$medications): ?><p class="muted">No hay productos para eliminar.</p><?php endif; ?>
                 <button class="btn danger" type="submit" <?= !$medications ? 'disabled' : '' ?>><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Eliminar</button>
             </form>
         </article>
@@ -325,10 +329,10 @@ require __DIR__ . '/../includes/header.php';
     <h2><i class="fa-solid fa-list-check" style="color: var(--green); margin-right: 7px;" aria-hidden="true"></i>Inventario</h2>
     <p class="muted">El estado compara las unidades disponibles con la cantidad de la última reposición.</p>
     <?php if (!$medications): ?>
-        <p class="muted">Todavía no hay medicamentos registrados.</p>
+        <p class="muted">Todavía no hay productos registrados.</p>
     <?php else: ?>
         <div class="stock-search">
-            <label for="medication-search">Buscar medicamento</label>
+            <label for="medication-search">Buscar producto</label>
             <div class="stock-search-row">
                 <input id="medication-search" type="search" placeholder="Nombre, marca o utilidad…" autocomplete="off" aria-describedby="medication-search-count">
                 <button class="btn secondary" id="clear-medication-search" type="button" aria-label="Limpiar búsqueda"><i class="fa-solid fa-xmark" aria-hidden="true"></i>Limpiar</button>
@@ -336,8 +340,16 @@ require __DIR__ . '/../includes/header.php';
             <p id="medication-search-count" class="muted stock-search-count" aria-live="polite"></p>
         </div>
         <div class="stock-table-wrap">
-            <table>
-                <thead><tr><th>Medicamento</th><th>Marca</th><th>Utilidad</th><th>Unidades</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <table id="medication-inventory-table">
+                <thead><tr>
+                    <th scope="col" aria-sort="ascending"><button type="button" class="stock-sort-button" data-stock-sort="name">Producto <i class="fa-solid fa-sort-up" aria-hidden="true"></i></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="stock-sort-button" data-stock-sort="brand">Marca <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="stock-sort-button" data-stock-sort="purpose">Descripción / uso <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="stock-sort-button" data-stock-sort="quantity">Unidades <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="stock-sort-button" data-stock-sort="status">Estado <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="stock-sort-button" data-stock-sort="created">Ingreso <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    <th scope="col">Acciones</th>
+                </tr></thead>
                 <tbody>
                     <?php foreach ($medications as $medication): ?>
                         <?php $quantity = (int)$medication['quantity']; ?>
@@ -347,25 +359,39 @@ require __DIR__ . '/../includes/header.php';
                             if ($quantity === 0) {
                                 $stockStatus = 'Inexistente';
                                 $stockClass = 'stock-status-empty';
+                                $stockStatusOrder = 0;
                             } elseif ($quantity * 4 <= $referenceQuantity) {
                                 $stockStatus = 'Stock bajo';
                                 $stockClass = 'stock-status-low';
+                                $stockStatusOrder = 1;
                             } elseif ($quantity * 2 <= $referenceQuantity) {
                                 $stockStatus = 'Stock medio';
                                 $stockClass = 'stock-status-medium';
+                                $stockStatusOrder = 2;
                             } else {
                                 $stockStatus = 'Stock alto';
                                 $stockClass = 'stock-status-high';
+                                $stockStatusOrder = 3;
                             }
+                            $createdAt = (string)($medication['created_at'] ?? '');
+                            $createdTimestamp = $createdAt !== '' ? (int)strtotime($createdAt) : 0;
                             $editId = (string)$medication['id'];
                             $showEditValues = $oldEditId === $editId;
                         ?>
-                        <tr class="medication-row" data-search="<?= e($medication['name'] . ' ' . (string)($medication['brand'] ?? '') . ' ' . (string)($medication['purpose'] ?? '')) ?>">
+                        <tr class="medication-row"
+                            data-search="<?= e($medication['name'] . ' ' . (string)($medication['brand'] ?? '') . ' ' . (string)($medication['purpose'] ?? '')) ?>"
+                            data-sort-name="<?= e($medication['name']) ?>"
+                            data-sort-brand="<?= e((string)($medication['brand'] ?? '')) ?>"
+                            data-sort-purpose="<?= e((string)($medication['purpose'] ?? '')) ?>"
+                            data-sort-quantity="<?= $quantity ?>"
+                            data-sort-status="<?= $stockStatusOrder ?>"
+                            data-sort-created="<?= $createdTimestamp ?>">
                             <td><?= e($medication['name']) ?></td>
                             <td><?= trim((string)($medication['brand'] ?? '')) !== '' ? e($medication['brand']) : '—' ?></td>
                             <td><?= trim((string)($medication['purpose'] ?? '')) !== '' ? e($medication['purpose']) : '—' ?></td>
                             <td><?= $quantity ?></td>
                             <td><span class="pill stock-status <?= e($stockClass) ?>"><?= e($stockStatus) ?></span></td>
+                            <td><?= $createdTimestamp > 0 ? e(date('d/m/Y H:i', $createdTimestamp)) : '—' ?></td>
                             <td>
                                 <button
                                     type="button"
@@ -374,14 +400,14 @@ require __DIR__ . '/../includes/header.php';
                                     data-medication-name="<?= e($medication['name']) ?>"
                                     data-brand="<?= e((string)($medication['brand'] ?? '')) ?>"
                                     data-purpose="<?= e((string)($medication['purpose'] ?? '')) ?>"
-                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar medicamento</button>
+                                ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Editar producto</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-        <p id="no-medication-results" class="muted stock-empty-search" hidden>No se encontraron medicamentos con esa búsqueda.</p>
+        <p id="no-medication-results" class="muted stock-empty-search" hidden>No se encontraron productos con esa búsqueda.</p>
     <?php endif; ?>
 </section>
 
@@ -389,19 +415,19 @@ require __DIR__ . '/../includes/header.php';
     <div class="stock-edit-dialog-inner">
         <div class="stock-edit-dialog-header">
             <div>
-                <h3 id="edit-medication-title"><i class="fa-solid fa-pen-to-square" style="color: var(--green);" aria-hidden="true"></i> Editar medicamento</h3>
+                <h3 id="edit-medication-title"><i class="fa-solid fa-pen-to-square" style="color: var(--green);" aria-hidden="true"></i> Editar producto</h3>
                 <p id="edit-medication-name" class="muted" style="margin: 6px 0 0;"></p>
             </div>
             <button type="button" class="btn secondary" id="close-edit-medication" aria-label="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
-        <p class="muted">Actualizá la marca y para qué se utiliza este medicamento.</p>
+        <p class="muted">Actualizá la marca y la descripción o el uso de este producto.</p>
         <form method="post" class="stock-edit-form" id="edit-medication-form">
             <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
             <input type="hidden" name="action" value="update_details">
             <input type="hidden" name="edit_medication_id" id="edit-medication-id" value="<?= e($oldEditId) ?>">
             <label for="edit-medication-brand">Marca</label>
             <input id="edit-medication-brand" name="brand" maxlength="180" value="<?= e($oldBrand) ?>">
-            <label for="edit-medication-purpose">Utilidad (para qué se usa)</label>
+            <label for="edit-medication-purpose">Descripción / uso</label>
             <textarea id="edit-medication-purpose" name="purpose" maxlength="2000"><?= e($oldPurpose) ?></textarea>
             <div class="stock-edit-dialog-actions">
                 <button class="btn secondary" type="button" id="cancel-edit-medication">Cancelar</button>
@@ -418,8 +444,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!form || !select) return;
 
     form.addEventListener('submit', function (event) {
-        const name = select.options[select.selectedIndex]?.text || 'este medicamento';
-        if (!select.value || !window.confirm('¿Eliminar ' + name + ' del inventario? Las consultas anteriores conservarán el nombre del medicamento.')) {
+        const name = select.options[select.selectedIndex]?.text || 'este producto';
+        if (!select.value || !window.confirm('¿Eliminar ' + name + ' del inventario? Las consultas anteriores conservarán el nombre del producto.')) {
             event.preventDefault();
         }
     });
@@ -439,7 +465,7 @@ document.addEventListener('DOMContentLoaded', function () {
             row.hidden = !matches;
             if (matches) visible++;
         });
-        if (count) count.textContent = term ? visible + ' de ' + rows.length + ' medicamentos' : rows.length + ' medicamentos';
+        if (count) count.textContent = term ? visible + ' de ' + rows.length + ' productos' : rows.length + ' productos';
         if (noResults) noResults.hidden = visible !== 0;
     };
     search?.addEventListener('input', applySearch);
@@ -450,6 +476,43 @@ document.addEventListener('DOMContentLoaded', function () {
         search.focus();
     });
     applySearch();
+
+    const inventoryBody = document.querySelector('#medication-inventory-table tbody');
+    const sortButtons = Array.from(document.querySelectorAll('[data-stock-sort]'));
+    const textCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+    const numericSortKeys = new Set(['quantity', 'status', 'created']);
+    let activeSortKey = 'name';
+    let sortDirection = 'asc';
+    const applyInventorySort = () => {
+        if (!inventoryBody) return;
+        const datasetKey = 'sort' + activeSortKey.charAt(0).toUpperCase() + activeSortKey.slice(1);
+        rows.sort((a, b) => {
+            const left = a.dataset[datasetKey] || '';
+            const right = b.dataset[datasetKey] || '';
+            const comparison = numericSortKeys.has(activeSortKey)
+                ? Number(left) - Number(right)
+                : textCollator.compare(left, right);
+            return sortDirection === 'asc' ? comparison : -comparison;
+        }).forEach(row => inventoryBody.appendChild(row));
+
+        sortButtons.forEach(button => {
+            const selected = button.dataset.stockSort === activeSortKey;
+            button.closest('th')?.setAttribute('aria-sort', selected ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none');
+            const icon = button.querySelector('i');
+            if (icon) icon.className = 'fa-solid ' + (selected ? (sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort');
+        });
+    };
+    sortButtons.forEach(button => button.addEventListener('click', function () {
+        const nextKey = button.dataset.stockSort;
+        if (nextKey === activeSortKey) {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            activeSortKey = nextKey;
+            sortDirection = 'asc';
+        }
+        applyInventorySort();
+    }));
+    applyInventorySort();
 
     const editDialog = document.getElementById('edit-medication-dialog');
     const editForm = document.getElementById('edit-medication-form');

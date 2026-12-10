@@ -336,23 +336,23 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <!-- Listado de usuarios -->
-    <div class="card" style="margin-top: 10px;">
-        <h2 style="font-size: 19px; margin: 0 0 16px;">
+    <div class="card veterinary-users-card" style="margin-top: 10px;">
+        <h2 class="veterinary-users-title">
             <i class="fa-solid fa-list-ul" style="color: var(--green); margin-right: 6px;"></i> Usuarios registrados
         </h2>
 
         <?php if (!$users): ?>
             <p class="muted">No se encontraron usuarios para esta veterinaria.</p>
         <?php else: ?>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse;">
+            <div class="veterinary-users-table-wrap">
+                <table class="veterinary-users-table">
                     <thead>
                         <tr>
-                            <th style="text-align: left; padding: 12px 14px;">Usuario</th>
-                            <th style="text-align: left; padding: 12px 14px;">Correo de acceso</th>
-                            <th style="text-align: left; padding: 12px 14px;">Rol actual</th>
-                            <th style="text-align: left; padding: 12px 14px;">Estado</th>
-                            <th style="text-align: right; padding: 12px 14px;">Acciones</th>
+                            <th>Usuario</th>
+                            <th>Correo de acceso</th>
+                            <th>Rol actual</th>
+                            <th>Estado</th>
+                            <th class="actions-heading">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -369,56 +369,56 @@ require_once __DIR__ . '/../includes/header.php';
                                 ? url('uploads/' . $u['avatar_path'])
                                 : url('assets/veterinario_generico.webp');
                             ?>
-                            <tr style="border-top: 1px solid var(--line); <?= !$isActive ? 'background: #fbfbfb; opacity: 0.8;' : '' ?>">
-                                <td style="padding: 14px;">
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--line);flex-shrink:0;">
-                                            <img src="<?= $userAvatarSrc ?>" alt="Foto de <?= e_name($fullName) ?>" style="width:100%;height:100%;object-fit:cover;">
+                            <tr class="veterinary-user-row<?= !$isActive ? ' is-inactive' : '' ?>">
+                                <td>
+                                    <div class="veterinary-user-identity">
+                                        <div class="veterinary-user-avatar">
+                                            <img src="<?= $userAvatarSrc ?>" alt="Foto de <?= e_name($fullName) ?>">
                                         </div>
-                                        <div>
-                                            <strong style="color: var(--ink); font-size: 14.5px;"><?= e_name($fullName) ?></strong>
+                                        <div class="veterinary-user-meta">
+                                            <strong class="veterinary-user-name"><?= e_name($fullName) ?></strong>
                                             <?php if ($isMe): ?>
-                                                <span style="display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-left: 6px;">Tu usuario</span>
+                                                <span class="veterinary-user-current">Tu usuario</span>
                                             <?php endif; ?>
-                                            <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
+                                            <div class="veterinary-user-id">
                                                 ID #<?= (int)$u['id'] ?>
                                             </div>
                                         </div>
                                     </div>
                                 </td>
-                                <td style="padding: 14px; font-size: 13.5px;">
-                                    <a href="mailto:<?= e($u['email']) ?>" style="color: var(--ink); text-decoration: none;">
+                                <td class="veterinary-user-email-cell">
+                                    <a href="mailto:<?= e($u['email']) ?>" class="veterinary-user-email">
                                         <?= e($u['email']) ?>
                                     </a>
                                 </td>
-                                <td style="padding: 14px;">
+                                <td>
                                     <?php if ($isOwner): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #bbf7d0;">
-                                            <i class="fa-solid fa-crown" style="font-size: 11px;"></i> <?= e($roleLabel) ?>
+                                        <span class="veterinary-role-badge role-owner">
+                                            <i class="fa-solid fa-crown" aria-hidden="true"></i> <?= e($roleLabel) ?>
                                         </span>
                                     <?php elseif ($u['role'] === 'doctor'): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 5px; background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #bfdbfe;">
-                                            <i class="fa-solid fa-user-doctor" style="font-size: 11px;"></i> <?= e($roleLabel) ?>
+                                        <span class="veterinary-role-badge role-doctor">
+                                            <i class="fa-solid fa-user-doctor" aria-hidden="true"></i> <?= e($roleLabel) ?>
                                         </span>
                                     <?php else: ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 5px; background: #f3e8ff; color: #7e22ce; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #e9d5ff;">
-                                            <i class="fa-solid fa-headset" style="font-size: 11px;"></i> <?= e($roleLabel) ?>
+                                        <span class="veterinary-role-badge role-reception">
+                                            <i class="fa-solid fa-headset" aria-hidden="true"></i> <?= e($roleLabel) ?>
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td style="padding: 14px;">
+                                <td>
                                     <?php if ($isActive): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 5px; color: #166534; font-size: 12.5px; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> Activo
+                                        <span class="veterinary-user-status is-active">
+                                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Activo
                                         </span>
                                     <?php else: ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 5px; color: #991b1b; font-size: 12.5px; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Dado de baja
+                                        <span class="veterinary-user-status is-inactive">
+                                            <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Dado de baja
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td style="padding: 14px; text-align: right; white-space: nowrap;">
-                                    <div style="display: inline-flex; gap: 8px; align-items: center;">
+                                <td class="veterinary-user-actions-cell">
+                                    <div class="veterinary-user-actions">
                                         <button type="button" class="btn secondary btn-sm" onclick='openEditUserModal(<?= json_encode([
                                             'id'         => (int)$u['id'],
                                             'nombre'     => (string)($u['nombre'] ?? ''),
@@ -432,11 +432,11 @@ require_once __DIR__ . '/../includes/header.php';
                                         </button>
 
                                         <?php if ($isActive): ?>
-                                            <button type="button" class="btn btn-sm" style="background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; font-size: 12px;" onclick="confirmChangeStatus(<?= (int)$u['id'] ?>, '<?= e(addslashes($fullName)) ?>', 0, <?= ($isOwner && $countOwners <= 1) ? 'true' : 'false' ?>)" title="Dar de baja este usuario">
+                                            <button type="button" class="btn danger btn-sm" onclick="confirmChangeStatus(<?= (int)$u['id'] ?>, '<?= e(addslashes($fullName)) ?>', 0, <?= ($isOwner && $countOwners <= 1) ? 'true' : 'false' ?>)" title="Dar de baja este usuario">
                                                 <i class="fa-solid fa-user-xmark" style="margin-right: 4px;"></i> Dar de baja
                                             </button>
                                         <?php else: ?>
-                                            <button type="button" class="btn btn-sm" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 12px;" onclick="confirmChangeStatus(<?= (int)$u['id'] ?>, '<?= e(addslashes($fullName)) ?>', 1, false)" title="Reactivar este usuario">
+                                            <button type="button" class="btn primary btn-sm" onclick="confirmChangeStatus(<?= (int)$u['id'] ?>, '<?= e(addslashes($fullName)) ?>', 1, false)" title="Reactivar este usuario">
                                                 <i class="fa-solid fa-user-check" style="margin-right: 4px;"></i> Reactivar
                                             </button>
                                         <?php endif; ?>
@@ -559,7 +559,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <input type="password" name="edit_password" class="form-control" style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Dejala vacía si no querés modificarla" autocomplete="new-password">
             </div>
 
-            <div class="form-group" style="margin-bottom: 22px; padding: 12px; background: #f9fafb; border-radius: 10px; border: 1px solid var(--line);">
+            <div class="form-group" style="margin-bottom: 22px; padding: 12px; background: var(--paper); color: var(--ink); border-radius: 10px; border: 1px solid var(--line);">
                 <label style="display: flex; align-items: center; justify-content: flex-start; gap: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; text-align: left;">
                     <input type="checkbox" name="edit_active" id="editActive" value="1" style="width: auto; margin: 0;">
                     <span>Usuario activo (habilitado para iniciar sesión)</span>
