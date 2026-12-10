@@ -205,7 +205,7 @@ $provincesCities = ar_provinces_cities();
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="<?= url('contratar.php') ?>" class="auth-form hire-form" id="hireForm" autocomplete="on">
+            <form method="post" action="<?= url('contratar.php') ?>" class="auth-form hire-form" id="hireForm" autocomplete="on" data-demo-prefill="true">
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
                 <h2 class="hire-section">1. Elegí cómo pagar</h2>
@@ -214,7 +214,8 @@ $provincesCities = ar_provinces_cities();
                         <label class="hire-plan <?= $f['billing'] === $code ? 'selected' : '' ?>">
                             <input type="radio" name="billing" value="<?= e($code) ?>" <?= $f['billing'] === $code ? 'checked' : '' ?>>
                             <strong><?= e($opt['label']) ?></strong>
-                            <div class="price"><?= e(plan_money((float)$opt['amount'])) ?></div>
+                            <div class="price">USD <?= e($opt['display_monthly']) ?> <small>/mes</small></div>
+                            <strong><?= e($opt['display_total']) ?></strong>
                             <small><?= e($opt['detail']) ?></small>
                         </label>
                     <?php endforeach; ?>
@@ -239,6 +240,14 @@ $provincesCities = ar_provinces_cities();
                         <input id="phone" type="tel" name="phone" maxlength="50" value="<?= e($f['phone']) ?>" placeholder="Ej. 11 1234-5678">
                     </div>
                     <div class="form-group">
+                        <label for="opening_time"><span>Apertura</span></label>
+                        <input id="opening_time" type="time" name="opening_time" value="<?= e($f['opening_time']) ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="closing_time"><span>Cierre</span></label>
+                        <input id="closing_time" type="time" name="closing_time" value="<?= e($f['closing_time']) ?>">
+                    </div>
+                    <div class="form-group">
                         <label for="available_days"><span>Días de atención</span></label>
                         <select id="available_days" name="available_days">
                             <option value="">Elegí los días de atención</option>
@@ -246,16 +255,6 @@ $provincesCities = ar_provinces_cities();
                                 <option value="<?= e($d) ?>" <?= $f['available_days'] === $d ? 'selected' : '' ?>><?= e($d) ?></option>
                             <?php endforeach; ?>
                         </select>
-                    </div>
-                    <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                        <div>
-                            <label for="opening_time"><span>Apertura</span></label>
-                            <input id="opening_time" type="time" name="opening_time" value="<?= e($f['opening_time']) ?>">
-                        </div>
-                        <div>
-                            <label for="closing_time"><span>Cierre</span></label>
-                            <input id="closing_time" type="time" name="closing_time" value="<?= e($f['closing_time']) ?>">
-                        </div>
                     </div>
                     <div class="form-group">
                         <label for="provinceSelect"><span>Provincia *</span></label>

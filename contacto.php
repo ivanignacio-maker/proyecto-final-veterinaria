@@ -104,7 +104,7 @@
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="contacto.php" class="auth-form" autocomplete="on">
+                <form method="post" action="contacto.php" class="auth-form" autocomplete="on" data-demo-prefill="true">
                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="tipo_usuario" id="user_type_hidden" value="<?= e($tipoUsuario) ?>">
 

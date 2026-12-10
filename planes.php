@@ -14,7 +14,7 @@
             <span class="section-eyebrow">Plan y Tarifa Transparente</span>
             <h1>Inversión previsible, sin contratos forzados ni sorpresas</h1>
             <p>
-                El Plan Clínicas Pro incluye <strong>migración asistida de pacientes sin costo</strong>, actualizaciones automáticas en la nube y respaldos diarios de seguridad.
+                El Plan Clínicas Pro se abona por suscripción de la clínica. El portal del tutor es gratis. Incluye <strong>14 días de prueba, migración asistida sin costo y sin permanencia</strong>.
             </p>
         </div>
 
@@ -36,10 +36,12 @@
                 <p class="pricing-tier-desc">La solución completa para veterinarias con equipo médico, historias clínicas, stock y farmacia.</p>
                 
                 <div class="pricing-price-wrap">
-                    <span class="price-currency">$</span>
-                    <span class="price-amount" data-monthly="34.000" data-annual="27.200">27.200</span>
+                    <span class="price-currency">USD</span>
+                    <span class="price-amount" data-monthly="21,66" data-annual="17,32">17,32</span>
                     <span class="price-period">/mes (facturado anual)</span>
                 </div>
+                <p class="price-total-note" data-monthly="USD 259,92 al año" data-annual="USD 207,90 al año">USD 207,90 al año</p>
+                <p class="price-reference-note">Pago por Mercado Pago en pesos: ARS $34.000 mensual o ARS $326.400 anual. Equivalencia de referencia según ARS 1.570/USD (BNA, 04/11/2026).</p>
 
                 <ul class="pricing-features-list">
                     <li class="pricing-feature-item">
@@ -83,10 +85,10 @@
                 <span style="font-size: 36px; color: var(--green);"><i class="fa-solid fa-shield-halved"></i></span>
                 <div>
                     <h4 style="font: 800 17px 'Manrope', sans-serif; color: var(--ink); margin: 0 0 3px;">
-                        Garantía de Satisfacción de 14 Días
+                        14 días de prueba
                     </h4>
                     <p style="font-size: 13px; color: var(--muted); margin: 0;">
-                        Probá la plataforma en tu clínica sin costo ni compromiso. Si no cumple tus expectativas, podés exportar tus datos con un solo clic.
+                        Probá la plataforma sin permanencia. La migración asistida de pacientes no tiene costo.
                     </p>
                 </div>
             </div>

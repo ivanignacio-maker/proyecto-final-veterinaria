@@ -1,24 +1,38 @@
 <?php
 require_once __DIR__ . '/config/config.php';
 
-// Si ya hay una sesión activa, redirigir al panel correspondiente
-if (!empty($_SESSION['clinic_id'])) {
-    header('Location: ' . url('dashboard.php'));
-    exit;
-}
-if (!empty($_SESSION['client_id'])) {
-    header('Location: ' . url('cliente/mascotas.php'));
-    exit;
-}
-if (!empty($_SESSION['admin_id'])) {
-    header('Location: ' . url('admin/veterinarias.php'));
-    exit;
+$scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$isAdminLoginRoute = str_ends_with($scriptPath, '/admin/login.php');
+
+// El acceso /admin/ siempre presenta el formulario administrativo si no hay admin activo.
+if ($isAdminLoginRoute) {
+    if (!empty($_SESSION['admin_id'])) {
+        header('Location: ' . url('admin/veterinarias.php'));
+        exit;
+    }
+} else {
+    // En el acceso público, redirigir al panel si ya hay una sesión activa.
+    if (!empty($_SESSION['clinic_id'])) {
+        header('Location: ' . url('dashboard.php'));
+        exit;
+    }
+    if (!empty($_SESSION['client_id'])) {
+        header('Location: ' . url('cliente/mascotas.php'));
+        exit;
+    }
+    if (!empty($_SESSION['admin_id'])) {
+        header('Location: ' . url('admin/veterinarias.php'));
+        exit;
+    }
 }
 
 csrf_check();
 
 $error = '';
-$tipo = ($_GET['tipo'] ?? 'veterinaria') === 'cliente' ? 'cliente' : 'veterinaria';
+$tipoSolicitado = $_GET['tipo'] ?? 'veterinaria';
+$tipo = $isAdminLoginRoute
+    ? 'admin'
+    : (in_array($tipoSolicitado, ['veterinaria', 'cliente'], true) ? $tipoSolicitado : 'veterinaria');
 
 if (!empty($_SESSION['google_auth_error'])) {
     $error = (string)$_SESSION['google_auth_error'];
@@ -34,7 +48,10 @@ $googleRegistration = $tipo === 'cliente' && is_array($googlePending);
 $identity = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $tipo = ($_POST['tipo'] ?? 'veterinaria') === 'cliente' ? 'cliente' : 'veterinaria';
+    $tipoSolicitado = $_POST['tipo'] ?? 'veterinaria';
+    $tipo = $isAdminLoginRoute
+        ? 'admin'
+        : (in_array($tipoSolicitado, ['veterinaria', 'cliente'], true) ? $tipoSolicitado : 'veterinaria');
     $remember = !empty($_POST['remember']);
 
     if ($tipo === 'cliente') {
@@ -76,6 +93,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $error = 'El DNI o correo y la contraseña no coinciden. Si creaste tu cuenta con Google, usá "Continuar con Google".';
+            } catch (Throwable $e) {
+                $error = 'Error de conexión con la base de datos. Verificá que el servicio MySQL esté activo.';
+            }
+        }
+    } elseif ($tipo === 'admin') {
+        $identity = trim($_POST['identity'] ?? $_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($identity === '' || $password === '') {
+            $error = 'Ingresá el correo y la contraseña del administrador.';
+        } else {
+            try {
+                $q = db()->prepare("SELECT * FROM admins WHERE LOWER(email) = LOWER(?) LIMIT 1");
+                $q->execute([$identity]);
+                $admin = $q->fetch();
+
+                if ($admin && password_verify($password, $admin['password_hash'])) {
+                    session_regenerate_id(true);
+                    $_SESSION['admin_id'] = (int)$admin['id'];
+                    header('Location: ' . url('admin/veterinarias.php'));
+                    exit;
+                }
+                $error = 'Correo o contraseña incorrectos.';
             } catch (Throwable $e) {
                 $error = 'Error de conexión con la base de datos. Verificá que el servicio MySQL esté activo.';
             }
@@ -135,12 +175,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = ($tipo === 'cliente' ? 'Portal de Tutores' : 'Acceso Veterinarias') . ' | ' . APP_NAME;
+$pageTitle = ($tipo === 'cliente' ? 'Portal de Tutores' : ($tipo === 'admin' ? 'Administración' : 'Acceso Veterinarias')) . ' | ' . APP_NAME;
 $bodyClass = 'login-page';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<link rel="stylesheet" href="<?= url('assets/login.css') ?>?v=24">
+<link rel="stylesheet" href="<?= url('assets/login.css') ?>?v=26">
 
 <div class="tc-wrap">
     <div class="tc-card">
@@ -154,17 +194,25 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <div class="tc-form">
-            <h1>Bienvenido de nuevo</h1>
+            <h1><?= $tipo === 'admin' ? 'Acceso de administración' : 'Bienvenido de nuevo' ?></h1>
             <p class="tc-sub">
-                <?= $tipo === 'cliente'
-                    ? 'Consultá la libreta sanitaria digital y turnos de tus mascotas'
-                    : 'Ingresá al panel médico de tu veterinaria' ?>
+                <?php if ($tipo === 'cliente'): ?>
+                    Consultá la libreta sanitaria digital y los turnos de tus mascotas.
+                <?php elseif ($tipo === 'admin'): ?>
+                    Gestioná las clínicas y los accesos de VetCare.
+                <?php else: ?>
+                    Ingresá al panel médico de tu veterinaria.
+                <?php endif; ?>
             </p>
 
-            <div class="tc-tabs">
-                <a class="<?= $tipo === 'veterinaria' ? 'active' : '' ?>" href="<?= url('login.php?tipo=veterinaria') ?>"><i class="fa-solid fa-hospital"></i> Veterinaria</a>
-                <a class="<?= $tipo === 'cliente' ? 'active' : '' ?>" href="<?= url('login.php?tipo=cliente') ?>"><i class="fa-solid fa-paw"></i> Portal Tutores</a>
-            </div>
+            <?php if ($isAdminLoginRoute): ?>
+                <div class="tc-tabs tc-admin-tabs"><span class="tc-role-current"><i class="fa-solid fa-user-shield"></i> Admin</span></div>
+            <?php else: ?>
+                <div class="tc-tabs">
+                    <a class="<?= $tipo === 'veterinaria' ? 'active' : '' ?>" href="<?= url('login.php?tipo=veterinaria') ?>"><i class="fa-solid fa-hospital"></i> Veterinaria</a>
+                    <a class="<?= $tipo === 'cliente' ? 'active' : '' ?>" href="<?= url('login.php?tipo=cliente') ?>"><i class="fa-solid fa-paw"></i> Tutores</a>
+                </div>
+            <?php endif; ?>
 
             <?php if (!empty($_GET['reset_success'])): ?>
                 <p class="tc-success" role="alert" style="padding: 10px 14px; background: #eaf7ee; color: #1e6348; border-radius: 10px; font-size: 13.5px; margin-bottom: 16px; border: 1px solid #c7ebd2;">
@@ -176,11 +224,22 @@ require __DIR__ . '/includes/header.php';
                 <p class="tc-error" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> <?= e($error) ?></p>
             <?php endif; ?>
 
-            <form method="post" action="<?= url('login.php?tipo=' . e($tipo)) ?>" autocomplete="on">
+            <form method="post" action="<?= $tipo === 'admin' ? url('admin/login.php') : url('login.php?tipo=' . e($tipo)) ?>" autocomplete="on">
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="tipo" value="<?= e($tipo) ?>">
 
-                <?php if ($tipo === 'veterinaria'): ?>
+                <?php if ($tipo === 'admin'): ?>
+                    <label class="tc-l" for="identity">Correo del administrador <span>*</span></label>
+                    <div class="tc-field">
+                        <input id="identity" type="email" name="identity" value="<?= e($identity) ?>" required autocomplete="username" placeholder="admin@vetcare.com" autofocus>
+                    </div>
+
+                    <label class="tc-l" for="tc-password">Contraseña <span>*</span></label>
+                    <div class="tc-field">
+                        <input id="tc-password" type="password" name="password" required autocomplete="current-password" placeholder="Ingresá tu contraseña">
+                        <button type="button" class="tc-eye" id="tc-eye" aria-label="Mostrar contraseña"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                <?php elseif ($tipo === 'veterinaria'): ?>
                     <label class="tc-l" for="identity">Correo o usuario <span>*</span></label>
                     <div class="tc-field">
                         <input id="identity" name="identity" value="<?= e($identity) ?>" required autocomplete="username" placeholder="doctor@veterinaria.com" autofocus>
@@ -205,15 +264,19 @@ require __DIR__ . '/includes/header.php';
                     <p class="tc-note"><i class="fa-solid fa-circle-info"></i> Podés ingresar con tu DNI o con el correo registrado en tu veterinaria.</p>
                 <?php endif; ?>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 16px;">
-                    <label class="tc-remember" style="margin: 0;">
-                        <input type="checkbox" name="remember" value="1" checked> Recordarme
-                    </label>
-                    <a href="<?= url('olvide_password.php?tipo=' . e($tipo)) ?>" style="font-size: 13px; color: var(--green); text-decoration: none; font-weight: 700;">¿Olvidaste tu contraseña?</a>
-                </div>
+                <?php if ($tipo !== 'admin'): ?>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 16px;">
+                        <label class="tc-remember" style="margin: 0;">
+                            <input type="checkbox" name="remember" value="1" checked> Recordarme
+                        </label>
+                        <a href="<?= url('olvide_password.php?tipo=' . e($tipo)) ?>" style="font-size: 13px; color: var(--green); text-decoration: none; font-weight: 700;">¿Olvidaste tu contraseña?</a>
+                    </div>
+                <?php else: ?>
+                    <p class="tc-admin-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Acceso reservado al equipo administrador.</p>
+                <?php endif; ?>
 
                 <button class="tc-btn" type="submit">
-                    <?= $tipo === 'cliente' ? 'Ver libreta de mis mascotas' : 'Ingresar al panel médico' ?>
+                    <?= $tipo === 'cliente' ? 'Ver libreta de mis mascotas' : ($tipo === 'admin' ? 'Ingresar al panel de control' : 'Ingresar al panel médico') ?>
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </form>
@@ -248,8 +311,10 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
 
                 <p class="tc-foot">¿No tenés cuenta? <a href="<?= url('registro_cliente.php') ?>">Registrate gratis</a></p>
-            <?php else: ?>
+            <?php elseif ($tipo === 'veterinaria'): ?>
                 <p class="tc-foot"><i class="fa-solid fa-shield-halved"></i> Conexión cifrada y registros médicos protegidos</p>
+            <?php else: ?>
+                <p class="tc-foot tc-admin-foot"><i class="fa-solid fa-lock" aria-hidden="true"></i> Acceso administrativo protegido</p>
             <?php endif; ?>
         </div>
     </div>

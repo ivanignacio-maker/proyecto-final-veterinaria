@@ -220,7 +220,7 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="post" action="<?= url('ayuda.php') ?>#contacto" class="auth-form" id="supportForm" style="margin-top: 16px;">
+    <form method="post" action="<?= url('ayuda.php') ?>#contacto" class="auth-form" id="supportForm" data-demo-prefill="true" style="margin-top: 16px;">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
         <div class="help-form-grid">
