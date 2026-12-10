@@ -257,6 +257,47 @@ html[data-theme="dark"] body {
     background-color: var(--paper);
 }
 
+html[data-theme="dark"] .btn-demo-prefill {
+    border-color: #a56f35;
+    background: #3b2c1b;
+    color: #f6d39b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+
+html[data-theme="dark"] .btn-demo-prefill:hover {
+    border-color: #c48b45;
+    background: #50391e;
+    box-shadow: 0 4px 12px rgba(176, 116, 43, .24);
+}
+
+html[data-theme="dark"] .btn-demo-prefill:focus-visible {
+    outline-color: rgba(226, 169, 91, .52);
+}
+
+html[data-theme="dark"] .hire-plan.selected {
+    background: #1c3029;
+    border-color: #2a8f75;
+}
+
+html[data-theme="dark"] .hire-plan.selected strong {
+    color: #e3eee9;
+}
+
+html[data-theme="dark"] .hire-plan.selected .price {
+    color: #57d7b4;
+}
+
+html[data-theme="dark"] .hire-plan.selected .price small,
+html[data-theme="dark"] .hire-plan.selected > small {
+    color: #9fb5ad;
+}
+
+html[data-theme="dark"] .admin-background-pattern {
+    filter: none;
+    opacity: .14;
+    mix-blend-mode: screen;
+}
+
 /* Login: título "VetCare" con degradado más claro para que se lea sobre el panel oscuro */
 html[data-theme="dark"] .tc-map-text h2 {
     background: linear-gradient(90deg, #7fd8b9, #3fae92);
@@ -432,6 +473,15 @@ html[data-theme="dark"] .access-code-value {
     color: #57d7b4 !important;
 }
 
+/* Las tarjetas de funcionalidades muestran el icono sin una franja de fondo en ambos temas. */
+html[data-theme="dark"] .feature-icon-bubble {
+    background: transparent;
+}
+
+html[data-theme="dark"] .value-icon-box {
+    background: transparent;
+}
+
 html[data-theme="dark"] .login-card,
 html[data-theme="dark"] .auth-card,
 html[data-theme="dark"] .panel,
@@ -543,3 +593,30 @@ html[data-theme="dark"] body.page-bg-follow .page-intro-header p,
 html[data-theme="dark"] body.page-bg-home .audience-title-text p {
     color: #bccdc6;
 }
+
+html[data-theme="dark"] .veterinary-user-current {
+    border-color: #28516a;
+    background: #172c3b;
+    color: #8dd8ff;
+}
+
+html[data-theme="dark"] .veterinary-role-badge.role-owner {
+    border-color: #275d3b;
+    background: #153521;
+    color: #76dfa0;
+}
+
+html[data-theme="dark"] .veterinary-role-badge.role-doctor {
+    border-color: #294b79;
+    background: #162a46;
+    color: #92c3ff;
+}
+
+html[data-theme="dark"] .veterinary-role-badge.role-reception {
+    border-color: #4a2c63;
+    background: #2b193d;
+    color: #d7a7ff;
+}
+
+html[data-theme="dark"] .veterinary-user-status.is-active { color: #8fe0a3; }
+html[data-theme="dark"] .veterinary-user-status.is-inactive { color: #ffaaa4; }

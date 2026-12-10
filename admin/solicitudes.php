@@ -136,7 +136,7 @@ require __DIR__ . '/../includes/header.php';
                     <a class="btn secondary btn-sm" href="<?= url('admin/veterinarias.php?solicitud=' . (int)$r['id']) ?>" data-ask="Esta solicitud todavía no tiene el pago aprobado. ¿Querés registrarla igual?">
                         Registrar igual (sin pago)
                     </a>
-                    <form method="post" style="display: flex; gap: 6px; margin: 0;">
+                    <form method="post" data-no-demo-prefill="true" style="display: flex; gap: 6px; margin: 0;">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                         <input type="hidden" name="action" value="marcar_pagada">

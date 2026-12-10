@@ -296,43 +296,32 @@ require __DIR__ . '/../includes/header.php';
     <?php if (!$files): ?>
         <p class="muted" style="margin-top: 14px;">Todavía no hay archivos adjuntos en las consultas de esta veterinaria.</p>
     <?php else: ?>
-        <div style="overflow-x: auto; margin-top: 14px;">
-            <table id="files-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Archivo</th>
-                        <th>Tutor</th>
-                        <th>Mascota</th>
-                        <th>Consulta</th>
-                        <th>Subido por</th>
-                        <th>Fecha</th>
-                        <th>Acceso</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($files as $file): ?>
-                        <tr data-search="<?= e(mb_strtolower($file['client_dni'] . ' ' . $file['client_name'] . ' ' . $file['pet_name'])) ?>">
-                            <td>#<?= (int)$file['id'] ?></td>
-                            <td>
-                                <i class="fa-solid <?= $file['mime_type'] === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image' ?>" style="color: var(--green); margin-right: 4px;"></i>
-                                <?= e($file['original_name']) ?>
-                                <div class="muted" style="font-size: 12px;"><?= e($file['mime_type']) ?></div>
-                            </td>
-                            <td><?= e_name($file['client_name']) ?> (<?= e($file['client_dni']) ?>)</td>
-                            <td><?= e_name($file['pet_name']) ?></td>
-                            <td>#<?= (int)$file['consultation_id'] ?></td>
-                            <td><?= $file['uploaded_by'] === 'cliente' ? 'Tutor' : 'Veterinaria' ?></td>
-                            <td><?= e($file['created_at']) ?></td>
-                            <td>
-                                <a class="btn secondary btn-sm" href="<?= url('archivo_consulta.php?id=' . (int)$file['id']) ?>" target="_blank" rel="noopener">
-                                    <i class="fa-solid fa-download"></i> Abrir
-                                </a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+        <div id="files-table" class="shared-attachments-list" style="margin-top: 14px;">
+            <?php foreach ($files as $file): ?>
+                <?php
+                    $previewUrl = url('archivo_consulta.php?id=' . (int)$file['id'] . '&preview=1');
+                    $downloadUrl = url('archivo_consulta.php?id=' . (int)$file['id'] . '&download=1');
+                    $isPdf = $file['mime_type'] === 'application/pdf';
+                    $fileIcon = $isPdf ? 'fa-file-pdf' : 'fa-file-image';
+                    $uploadedByLabel = $file['uploaded_by'] === 'cliente' ? 'tutor' : 'veterinaria';
+                    $searchText = mb_strtolower($file['client_dni'] . ' ' . $file['client_name'] . ' ' . $file['pet_name'] . ' ' . $file['original_name']);
+                ?>
+                <div class="shared-attachment-row support-file-row" data-search="<?= e($searchText) ?>">
+                    <div class="shared-attachment-info">
+                        <strong class="shared-attachment-name"><i class="fa-solid <?= e($fileIcon) ?><?= $isPdf ? ' file-pdf' : '' ?>" aria-hidden="true"></i><?= e($file['original_name']) ?></strong>
+                        <div class="shared-attachment-meta">Tutor: <?= e_name($file['client_name']) ?> (<?= e($file['client_dni']) ?>) · Mascota: <?= e_name($file['pet_name']) ?> · Consulta #<?= (int)$file['consultation_id'] ?></div>
+                        <div class="shared-attachment-meta">Subido el <?= e(date('Y-m-d H:i:s', strtotime($file['created_at']))) ?> por <?= e($uploadedByLabel) ?></div>
+                    </div>
+                    <div class="shared-attachment-actions">
+                        <a class="btn secondary btn-sm" href="<?= e($previewUrl) ?>" target="_blank" rel="noopener">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver
+                        </a>
+                        <a class="btn secondary btn-sm" href="<?= e($downloadUrl) ?>" download>
+                            <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar
+                        </a>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </div>
@@ -353,7 +342,7 @@ require __DIR__ . '/../includes/header.php';
 
         function filterRows() {
             const query = normalizeSupportSearch(input.value);
-            table.querySelectorAll('tbody tr').forEach(function (row) {
+            table.querySelectorAll('.support-file-row, tbody tr').forEach(function (row) {
                 const searchableText = normalizeSupportSearch(row.dataset.search || row.textContent);
                 row.style.display = searchableText.includes(query) ? '' : 'none';
             });

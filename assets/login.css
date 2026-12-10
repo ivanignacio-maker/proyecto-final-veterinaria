@@ -126,10 +126,13 @@ button.tc-eye.active{color:var(--green,#237765)}
   body.login-page::after,
   html[data-theme="dark"] body.login-page::after{width:46vw;opacity:.18}
 }
-.tc-tabs{display:flex;gap:6px;padding:4px;margin-bottom:22px;border-radius:12px;background:#eaf5ef}
-.tc-tabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:9px;color:#6e817b;text-decoration:none;font-size:14px;font-weight:500;transition:background .2s,color .2s}
-.tc-tabs a.active{background:#fff;color:#237765;box-shadow:0 1px 3px rgba(25,70,57,.1)}
+.tc-tabs{display:flex;gap:4px;padding:4px;margin-bottom:22px;border-radius:12px;background:#eaf5ef}
+.tc-tabs a,.tc-role-current{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 5px;border-radius:9px;color:#6e817b;text-decoration:none;font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+.tc-tabs a.active,.tc-role-current{background:#fff;color:#237765;box-shadow:0 1px 3px rgba(25,70,57,.1)}
+.tc-admin-tabs{max-width:150px;margin-left:auto;margin-right:auto}
 .tc-note{margin:-4px 0 14px;font-size:12px;color:#6e817b;line-height:1.5}
+.tc-admin-note{display:flex;align-items:center;gap:8px;margin:12px 0 16px;padding:10px 12px;border:1px solid #dce8e1;border-radius:10px;background:#f7faf8;color:#60736d;font-size:12px;line-height:1.45}
+.tc-admin-note i{color:#237765}
 
 
 /* Acceso de tutores mediante Google */
@@ -152,3 +155,6 @@ html[data-theme="dark"] .tc-google-register{border-color:#355146;background:#172
 html[data-theme="dark"] .tc-google-profile,
 html[data-theme="dark"] .tc-divider{color:#9eafa8}
 html[data-theme="dark"] .tc-google-profile strong{color:#e4eee9}
+html[data-theme="dark"] .tc-admin-note{border-color:#355146;background:#17251f;color:#aebfb8}
+html[data-theme="dark"] .tc-admin-note i{color:#57d7b4}
+@media(max-width:420px){.tc-tabs{gap:2px}.tc-tabs a,.tc-role-current{gap:3px;padding:8px 3px;font-size:10px}.tc-tabs a i,.tc-role-current i{font-size:11px}}

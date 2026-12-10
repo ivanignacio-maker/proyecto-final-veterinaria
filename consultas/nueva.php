@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Motivo y descripción son obligatorios.';
     } elseif ($authCode === '') {
         $error = 'Por favor solicitale al tutor el código de autorización generado en su libreta digital.';
-    } elseif (!verify_and_use_pet_access_code($petId, $authCode, (int)$_SESSION['vet_user_id'])) {
+    } elseif (!verify_and_use_pet_access_code($petId, $authCode, (int)$_SESSION['vet_user_id'], true)) {
         $error = 'El código de autorización es inválido, ya fue utilizado o ha expirado. Solicitale al dueño que te dicte el código activo de su pantalla.';
     } else {
         // Preparar fechas solo si el motivo es vacunación
@@ -120,7 +120,7 @@ require __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
     
-    <form method="post" style="margin-top: 18px;">
+    <form method="post" id="newConsultationForm" data-demo-auth-url="<?= e(url('consultas/api_codigo_demo.php')) ?>" data-demo-pet-id="<?= (int)$petId ?>" style="margin-top: 18px;">
         <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
 
         <div class="consultation-auth-code" style="background: #f0f7f4; border: 1.5px solid #cce8d5; border-radius: 14px; padding: 18px; margin-bottom: 22px;">

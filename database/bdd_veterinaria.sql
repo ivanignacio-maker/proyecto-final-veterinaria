@@ -361,6 +361,7 @@ CREATE TABLE `medications` (
   `purpose` text DEFAULT NULL,
   `quantity` int(11) NOT NULL DEFAULT 0,
   `last_restock_quantity` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -368,17 +369,17 @@ CREATE TABLE `medications` (
 -- Volcado de datos para la tabla `medications`
 --
 
-INSERT INTO `medications` (`id`, `clinic_id`, `name`, `brand`, `purpose`, `quantity`, `last_restock_quantity`, `updated_at`) VALUES
-(4, 3, 'Meloxicam', 'Metacam', 'Antiinflamatorio no esteroideo (AINE).', 10, 10, '2026-11-03 19:39:45'),
-(5, 3, 'Amoxicilina + Ácido Clavulánico', 'Synulox', 'Antibiótico de amplio espectro.', 7, 19, '2026-11-05 20:45:23'),
-(6, 3, 'Carprofeno', 'Rimadyl', 'Antiinflamatorio no esteroideo (AINE) analgésico.', 2, 14, '2026-11-05 20:26:22'),
-(7, 3, 'Prednisona / Prednisolona', 'Deltasona', 'Corticosteroide / Antiinflamatorio e inmunosupresor.', 14, 15, '2026-11-05 18:53:30'),
-(8, 3, 'Afoxolaner / Fluralaner', 'NexGard', 'Antiparasitario oral', 0, 0, '2026-11-03 19:38:40'),
-(9, 2, 'Oclacitinib', 'Apoquel', 'Inhibidor selectivo de la Janus quinasa (JAK).', 10, 10, '2026-11-03 19:56:34'),
-(10, 2, 'Cefalexina', 'Cephatabs', 'Antibiótico cefalosporínico de primera generación.', 1, 2, '2026-11-03 19:58:12'),
-(11, 2, 'Metronidazol', 'Flagyl', 'Antibiótico y antiparasitario (nitroimidazol).', 4, 4, '2026-11-03 19:57:00'),
-(13, 1, 'paracetamol', NULL, NULL, 10, 10, '2026-11-05 23:45:47'),
-(14, 1, 'Antirrabica', NULL, NULL, 25, 25, '2026-11-05 23:45:55');
+INSERT INTO `medications` (`id`, `clinic_id`, `name`, `brand`, `purpose`, `quantity`, `last_restock_quantity`, `created_at`, `updated_at`) VALUES
+(4, 3, 'Meloxicam', 'Metacam', 'Antiinflamatorio no esteroideo (AINE).', 10, 10, '2026-11-03 19:39:45', '2026-11-03 19:39:45'),
+(5, 3, 'Amoxicilina + Ácido Clavulánico', 'Synulox', 'Antibiótico de amplio espectro.', 7, 19, '2026-11-05 20:45:23', '2026-11-05 20:45:23'),
+(6, 3, 'Carprofeno', 'Rimadyl', 'Antiinflamatorio no esteroideo (AINE) analgésico.', 2, 14, '2026-11-05 20:26:22', '2026-11-05 20:26:22'),
+(7, 3, 'Prednisona / Prednisolona', 'Deltasona', 'Corticosteroide / Antiinflamatorio e inmunosupresor.', 14, 15, '2026-11-05 18:53:30', '2026-11-05 18:53:30'),
+(8, 3, 'Afoxolaner / Fluralaner', 'NexGard', 'Antiparasitario oral', 0, 0, '2026-11-03 19:38:40', '2026-11-03 19:38:40'),
+(9, 2, 'Oclacitinib', 'Apoquel', 'Inhibidor selectivo de la Janus quinasa (JAK).', 10, 10, '2026-11-03 19:56:34', '2026-11-03 19:56:34'),
+(10, 2, 'Cefalexina', 'Cephatabs', 'Antibiótico cefalosporínico de primera generación.', 1, 2, '2026-11-03 19:58:12', '2026-11-03 19:58:12'),
+(11, 2, 'Metronidazol', 'Flagyl', 'Antibiótico y antiparasitario (nitroimidazol).', 4, 4, '2026-11-03 19:57:00', '2026-11-03 19:57:00'),
+(13, 1, 'paracetamol', NULL, NULL, 10, 10, '2026-11-05 23:45:47', '2026-11-05 23:45:47'),
+(14, 1, 'Antirrabica', NULL, NULL, 25, 25, '2026-11-05 23:45:55', '2026-11-05 23:45:55');
 
 -- --------------------------------------------------------
 

@@ -16,9 +16,12 @@ $q = db()->prepare("
     SELECT co.id, co.pet_id 
     FROM consultations co 
     JOIN pets p ON p.id = co.pet_id 
-    WHERE co.id = ? AND p.client_id = ?
+    WHERE co.id = ?
+      AND (p.client_id = ? OR EXISTS (
+          SELECT 1 FROM pet_co_owners pco WHERE pco.pet_id = p.id AND pco.client_id = ?
+      ))
 ");
-$q->execute([$cid, $_SESSION['client_id']]);
+$q->execute([$cid, (int)$_SESSION['client_id'], (int)$_SESSION['client_id']]);
 $c = $q->fetch();
 
 if (!$c) {
@@ -34,6 +37,73 @@ $redirectToHistory = static function (string $error) use ($c): void {
     header('Location: ' . url('cliente/historial.php?' . $query));
     exit;
 };
+
+if (($_POST['action'] ?? '') === 'delete_attachment') {
+    $fileId = (int)($_POST['attachment_id'] ?? 0);
+    $clientId = (int)$_SESSION['client_id'];
+    $pdo = db();
+
+    try {
+        $pdo->beginTransaction();
+        $q = $pdo->prepare("
+            SELECT f.id, f.original_name, f.stored_name
+            FROM consultation_files f
+            JOIN consultations co ON co.id = f.consultation_id
+            JOIN pets p ON p.id = co.pet_id
+            WHERE f.id = ?
+              AND f.consultation_id = ?
+              AND f.uploaded_by = 'cliente'
+              AND f.uploader_id = ?
+              AND co.pet_id = ?
+              AND (p.client_id = ? OR EXISTS (
+                  SELECT 1 FROM pet_co_owners pco WHERE pco.pet_id = p.id AND pco.client_id = ?
+              ))
+            FOR UPDATE
+        ");
+        $q->execute([$fileId, $cid, $clientId, (int)$c['pet_id'], $clientId, $clientId]);
+        $fileToDelete = $q->fetch();
+
+        if (!$fileToDelete) {
+            throw new RuntimeException('Solo podés eliminar archivos que subiste vos.');
+        }
+
+        $q = $pdo->prepare('DELETE FROM consultation_files WHERE id = ? AND consultation_id = ?');
+        $q->execute([$fileId, $cid]);
+        if ($q->rowCount() !== 1) {
+            throw new RuntimeException('No se pudo eliminar el registro del archivo.');
+        }
+        $pdo->commit();
+
+        $uploadRoot = realpath(ensure_upload_dir());
+        $storedName = basename((string)$fileToDelete['stored_name']);
+        $storedPath = $uploadRoot ? realpath($uploadRoot . DIRECTORY_SEPARATOR . $storedName) : false;
+        if ($uploadRoot && $storedPath && is_file($storedPath)) {
+            $rootPrefix = rtrim($uploadRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+            $pathPrefix = DIRECTORY_SEPARATOR === '\\' ? strtolower($rootPrefix) : $rootPrefix;
+            $candidatePath = DIRECTORY_SEPARATOR === '\\' ? strtolower($storedPath) : $storedPath;
+            if (strpos($candidatePath, $pathPrefix) === 0 && dirname($storedPath) === $uploadRoot) {
+                @unlink($storedPath);
+            }
+        }
+
+        audit_log('consultation_file', $fileId, 'deleted', [
+            'consultation_id' => $cid,
+            'original_name' => $fileToDelete['original_name']
+        ]);
+        flash('Archivo adjunto eliminado correctamente.');
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        flash($e instanceof RuntimeException ? $e->getMessage() : 'No se pudo eliminar el archivo. Volvé a intentarlo.');
+    }
+
+    header('Location: ' . url('cliente/historial.php?' . http_build_query([
+        'pet_id' => (int)$c['pet_id'],
+        'consultation_id' => $cid
+    ])));
+    exit;
+}
 
 // 3. Validar el archivo enviado (existencia, errores en la subida y tamaño máximo de 5 MB)
 $f = $_FILES['attachment'] ?? null;

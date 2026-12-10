@@ -42,10 +42,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 SELECT f.id, f.original_name, f.stored_name
                 FROM consultation_files f
                 JOIN consultations co ON co.id = f.consultation_id
-                WHERE f.id = ? AND f.consultation_id = ? AND co.clinic_id = ?
+                WHERE f.id = ?
+                  AND f.consultation_id = ?
+                  AND co.clinic_id = ?
+                  AND f.uploaded_by = 'veterinaria'
+                  AND f.uploader_id = ?
                 FOR UPDATE
             ");
-            $q->execute([$fileId, $id, (int)$_SESSION['clinic_id']]);
+            $q->execute([$fileId, $id, (int)$_SESSION['clinic_id'], (int)$_SESSION['vet_user_id']]);
             $fileToDelete = $q->fetch();
 
             if (!$fileToDelete) {
@@ -236,40 +240,42 @@ require __DIR__ . '/../includes/header.php';
     <?php elseif (!$files): ?>
         <p class="muted" style="margin-bottom: 20px;">No hay archivos adjuntos en esta consulta todavía (recetas, análisis o comprobantes).</p>
     <?php else: ?>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+        <div class="shared-attachments-list">
             <?php foreach ($files as $f): ?>
                 <?php
                     $previewUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1');
                     $downloadUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&download=1');
                     $fileIcon = $f['mime_type'] === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image';
-                    $fileIconColor = $f['mime_type'] === 'application/pdf' ? '#dc2626' : 'var(--green)';
+                    $uploadedByLabel = ($f['uploaded_by'] ?? '') === 'cliente' ? 'tutor' : 'veterinaria';
                 ?>
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; gap: 12px;">
-                    <div>
-                        <strong style="color: var(--ink); font-size: 14.5px;"><i class="fa-solid <?= e($fileIcon) ?>" style="color: <?= e($fileIconColor) ?>; margin-right: 6px;"></i> <?= e($f['original_name']) ?></strong>
-                        <div class="muted" style="font-size: 12px;">Subido el <?= e($f['created_at']) ?> por <?= e($f['uploaded_by']) ?></div>
+                <div class="shared-attachment-row">
+                    <div class="shared-attachment-info">
+                        <strong class="shared-attachment-name"><i class="fa-solid <?= e($fileIcon) ?><?= $f['mime_type'] === 'application/pdf' ? ' file-pdf' : '' ?>" aria-hidden="true"></i><?= e($f['original_name']) ?></strong>
+                        <div class="shared-attachment-meta">Subido el <?= e(date('Y-m-d H:i:s', strtotime($f['created_at']))) ?> por <?= e($uploadedByLabel) ?></div>
                     </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <a class="btn secondary js-attachment-preview"
+                    <div class="shared-attachment-actions">
+                        <a class="btn secondary btn-sm js-attachment-preview"
                            href="<?= e($previewUrl) ?>"
                            data-preview-url="<?= e($previewUrl) ?>"
                            data-download-url="<?= e($downloadUrl) ?>"
                            data-file-name="<?= e($f['original_name']) ?>"
                            data-file-type="<?= e($f['mime_type']) ?>"
-                           aria-haspopup="dialog" style="font-size: 13px; padding: 8px 14px;">
-                            <i class="fa-solid fa-eye" style="margin-right: 5px;"></i> Ver
+                           aria-haspopup="dialog">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver
                         </a>
-                        <a class="btn secondary" href="<?= e($downloadUrl) ?>" download style="font-size: 13px; padding: 8px 14px;">
-                            <i class="fa-solid fa-download" style="margin-right: 5px;"></i> Descargar
+                        <a class="btn secondary btn-sm" href="<?= e($downloadUrl) ?>" download>
+                            <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar
                         </a>
-                        <form method="post" style="margin: 0;">
-                            <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
-                            <input type="hidden" name="action" value="delete_attachment">
-                            <input type="hidden" name="attachment_id" value="<?= (int)$f['id'] ?>">
-                            <button class="btn secondary" type="submit" data-confirm="¿Querés eliminar este archivo adjunto? Esta acción no se puede deshacer." style="font-size: 13px; padding: 8px 14px; color: #b42318; border-color: #f1b8b2;">
-                                <i class="fa-solid fa-trash" style="margin-right: 5px;"></i> Eliminar
-                            </button>
-                        </form>
+                        <?php if (($f['uploaded_by'] ?? '') === 'veterinaria' && (int)$f['uploader_id'] === (int)$_SESSION['vet_user_id']): ?>
+                            <form method="post" class="shared-attachment-delete-form">
+                                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                                <input type="hidden" name="action" value="delete_attachment">
+                                <input type="hidden" name="attachment_id" value="<?= (int)$f['id'] ?>">
+                                <button class="btn danger btn-sm" type="submit" data-confirm="¿Querés eliminar este archivo adjunto? Esta acción no se puede deshacer.">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Eliminar
+                                </button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>

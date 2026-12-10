@@ -50,7 +50,7 @@ $medQ = db()->prepare("
     WHERE cm.consultation_id = ?
 ");
 $fileQ = db()->prepare("
-    SELECT id, original_name, mime_type, created_at
+    SELECT id, original_name, mime_type, created_at, uploaded_by
     FROM consultation_files
     WHERE consultation_id = ?
     ORDER BY created_at DESC
@@ -171,14 +171,32 @@ require __DIR__ . '/../includes/header.php';
             <?php endforeach; ?>
 
             <?php if ($files): ?>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                <h4 style="margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--ink);">
+                    <i class="fa-solid fa-paperclip" style="color: var(--green); margin-right: 6px;"></i>Archivos y documentos adjuntos (<?= count($files) ?>)
+                </h4>
+                <div class="shared-attachments-list">
                     <?php foreach ($files as $f): ?>
-                        <a class="btn secondary btn-sm" target="_blank" rel="noopener"
-                           href="<?= url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1') ?>">
-                            <i class="fa-solid <?= $f['mime_type'] === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image' ?>" style="color: var(--green); margin-right: 4px;"></i>
-                            <?= e($f['original_name']) ?>
-                            <span class="muted" style="font-size: 11px;">(<?= date('d/m/y', strtotime($f['created_at'])) ?>)</span>
-                        </a>
+                        <?php
+                            $previewUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1');
+                            $downloadUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&download=1');
+                            $isPdf = $f['mime_type'] === 'application/pdf';
+                            $fileIcon = $isPdf ? 'fa-file-pdf' : 'fa-file-image';
+                            $uploadedByLabel = ($f['uploaded_by'] ?? '') === 'cliente' ? 'tutor' : 'veterinaria';
+                        ?>
+                        <div class="shared-attachment-row">
+                            <div class="shared-attachment-info">
+                                <strong class="shared-attachment-name"><i class="fa-solid <?= e($fileIcon) ?><?= $isPdf ? ' file-pdf' : '' ?>" aria-hidden="true"></i><?= e($f['original_name']) ?></strong>
+                                <div class="shared-attachment-meta">Subido el <?= e(date('Y-m-d H:i:s', strtotime($f['created_at']))) ?> por <?= e($uploadedByLabel) ?></div>
+                            </div>
+                            <div class="shared-attachment-actions">
+                                <a class="btn secondary btn-sm" target="_blank" rel="noopener" href="<?= e($previewUrl) ?>">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver
+                                </a>
+                                <a class="btn secondary btn-sm" href="<?= e($downloadUrl) ?>" download>
+                                    <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar
+                                </a>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

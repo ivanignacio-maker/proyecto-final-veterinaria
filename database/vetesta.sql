@@ -227,6 +227,7 @@ CREATE TABLE `medications` (
   `purpose` text DEFAULT NULL,
   `quantity` int(11) NOT NULL DEFAULT 0,
   `last_restock_quantity` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
