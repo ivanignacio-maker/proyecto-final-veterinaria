@@ -174,7 +174,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="form-grid">
     <div>
         <label>Nombre de la veterinaria *</label>
-        <input type="text" name="name" maxlength="150" value="<?= e($old['name'] ?? '') ?>" required>
+        <input type="text" name="name" data-demo-field="clinic-name" maxlength="150" value="<?= e($old['name'] ?? '') ?>" required>
     </div>
     
     <div>

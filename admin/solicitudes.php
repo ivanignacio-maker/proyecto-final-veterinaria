@@ -43,17 +43,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $filter = (string)($_GET['estado'] ?? 'nueva');
-if (!in_array($filter, ['nueva', 'registrada', 'descartada', 'todas'], true)) {
+if (!in_array($filter, ['nueva', 'registrada', 'descartada', 'pago_pendiente', 'todas'], true)) {
     $filter = 'nueva';
 }
 
-$counts = ['nueva' => 0, 'registrada' => 0, 'descartada' => 0];
+$counts = ['nueva' => 0, 'registrada' => 0, 'descartada' => 0, 'pago_pendiente' => 0];
 foreach ($pdo->query('SELECT status, COUNT(*) n FROM plan_requests GROUP BY status')->fetchAll() as $c) {
     $counts[$c['status']] = (int)$c['n'];
 }
+$counts['pago_pendiente'] = (int)$pdo->query("SELECT COUNT(*) FROM plan_requests WHERE payment_status = 'pendiente'")->fetchColumn();
 
 if ($filter === 'todas') {
     $rows = $pdo->query('SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id ORDER BY pr.id DESC LIMIT 200')->fetchAll();
+} elseif ($filter === 'pago_pendiente') {
+    $q = $pdo->query("SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id WHERE pr.payment_status = 'pendiente' ORDER BY pr.id DESC LIMIT 200");
+    $rows = $q->fetchAll();
 } else {
     $q = $pdo->prepare('SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id WHERE pr.status = ? ORDER BY pr.id DESC LIMIT 200');
     $q->execute([$filter]);
@@ -77,6 +81,7 @@ require __DIR__ . '/../includes/header.php';
         <?php foreach (['nueva' => 'Nuevas', 'registrada' => 'Registradas', 'descartada' => 'Descartadas'] as $k => $label): ?>
             <a class="btn <?= $filter === $k ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=' . $k) ?>"><?= e($label) ?> (<?= $counts[$k] ?>)</a>
         <?php endforeach; ?>
+        <a class="btn <?= $filter === 'pago_pendiente' ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=pago_pendiente') ?>">Pago pendiente (<?= $counts['pago_pendiente'] ?>)</a>
         <a class="btn <?= $filter === 'todas' ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=todas') ?>">Todas</a>
     </div>
 </div>

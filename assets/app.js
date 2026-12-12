@@ -191,6 +191,54 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Carga un ejemplo local en formularios de los tres portales para agilizar demos.
+const DEMO_EXAMPLE_PROFILES = [
+    { firstName: 'Lucía', lastName: 'Gómez', petName: 'Mora', clinicName: 'Veterinaria Los Tilos', city: 'Buenos Aires', province: 'Buenos Aires', species: 'Perro', sex: 'Hembra', breed: 'Mestiza', weight: '8.4', height: '43', age: 4, staffCount: 4, reason: 'Consulta general', diagnosis: 'Gastroenteritis leve; estado general estable.', treatment: 'Alimentación liviana, hidratación y control en 48 horas.', note: 'Paciente activa y bien hidratada. Se recomienda control en 48 horas.', product: 'Amoxicilina 250 mg', brand: 'VetCare' },
+    { firstName: 'Mateo', lastName: 'Fernández', petName: 'Tango', clinicName: 'Veterinaria del Parque', city: 'Córdoba', province: 'Córdoba', species: 'Gato', sex: 'Macho', breed: 'Atigrado', weight: '5.2', height: '31', age: 3, staffCount: 5, reason: 'Control preventivo', diagnosis: 'Buen estado general. Vacunación al día.', treatment: 'Mantener controles anuales y agua fresca disponible.', note: 'Paciente tranquilo, con apetito normal y signos vitales estables.', product: 'Antiparasitario felino', brand: 'PetCare' },
+    { firstName: 'Camila', lastName: 'Pérez', petName: 'Nube', clinicName: 'Clínica Veterinaria Centro', city: 'Rosario', province: 'Santa Fe', species: 'Perro', sex: 'Hembra', breed: 'Caniche', weight: '6.7', height: '38', age: 6, staffCount: 3, reason: 'Seguimiento', diagnosis: 'Evolución favorable; sin hallazgos relevantes.', treatment: 'Continuar el tratamiento indicado y repetir control en una semana.', note: 'La tutora informa buena respuesta al tratamiento y actividad normal.', product: 'Meloxicam 1 mg', brand: 'VetCare' },
+    { firstName: 'Bruno', lastName: 'López', petName: 'Simón', clinicName: 'Veterinaria San Roque', city: 'Mendoza', province: 'Mendoza', species: 'Gato', sex: 'Macho', breed: 'Común europeo', weight: '4.8', height: '29', age: 2, staffCount: 6, reason: 'Consulta general', diagnosis: 'Irritación leve; estado clínico estable.', treatment: 'Limpieza local y observación durante las próximas 48 horas.', note: 'Paciente activo. Se revisaron antecedentes y esquema sanitario.', product: 'Solución ótica', brand: 'Animalia' },
+    { firstName: 'Valentina', lastName: 'Suárez', petName: 'Pipo', clinicName: 'Veterinaria Huellas', city: 'La Plata', province: 'Buenos Aires', species: 'Perro', sex: 'Macho', breed: 'Beagle', weight: '10.3', height: '41', age: 5, staffCount: 4, reason: 'Vacunación', diagnosis: 'Examen clínico apto para vacunación.', treatment: 'Aplicar refuerzo y controlar posibles reacciones durante 24 horas.', note: 'Se encuentra en buen estado y tolera correctamente la revisión.', product: 'Vacuna séxtuple', brand: 'VetCare' },
+    { firstName: 'Tomás', lastName: 'Romero', petName: 'Milo', clinicName: 'Centro Veterinario Norte', city: 'San Miguel de Tucumán', province: 'Tucumán', species: 'Gato', sex: 'Macho', breed: 'Siamés', weight: '5.6', height: '32', age: 7, staffCount: 7, reason: 'Control preventivo', diagnosis: 'Paciente estable, sin alteraciones en el examen.', treatment: 'Continuar con alimentación habitual y controles periódicos.', note: 'Buen ánimo y respuesta normal durante el examen físico.', product: 'Antiparasitario interno', brand: 'PetCare' },
+    { firstName: 'Sofía', lastName: 'Díaz', petName: 'Oliva', clinicName: 'Veterinaria El Ombú', city: 'Mar del Plata', province: 'Buenos Aires', species: 'Perro', sex: 'Hembra', breed: 'Labrador', weight: '18.5', height: '54', age: 3, staffCount: 5, reason: 'Seguimiento', diagnosis: 'Mejoría clínica sostenida desde el último control.', treatment: 'Completar la pauta indicada y volver para control.', note: 'La familia observa más energía y apetito normal.', product: 'Suplemento vitamínico', brand: 'Animalia' },
+    { firstName: 'Julián', lastName: 'Castro', petName: 'Copo', clinicName: 'Veterinaria Patitas', city: 'Salta', province: 'Salta', species: 'Gato', sex: 'Macho', breed: 'Blanco europeo', weight: '4.3', height: '27', age: 8, staffCount: 3, reason: 'Consulta general', diagnosis: 'Leve sensibilidad digestiva; hidratación adecuada.', treatment: 'Ofrecer dieta suave y observar la evolución por 48 horas.', note: 'Paciente colaborador. Se aconseja registrar cualquier cambio.', product: 'Probiótico veterinario', brand: 'VetCare' }
+];
+
+const DEMO_TURNOS_DNIS = ['464646', '474747', '505050'];
+
+function nextDemoExample(form) {
+    const formKey = form.id || form.getAttribute('action') || form.querySelector('h1, h2, h3, legend')?.textContent || 'formulario';
+    const storageKey = `vetcare-demo-example:${location.pathname}:${normalizeDemoText(formKey)}`;
+    let sequence;
+
+    try {
+        const previous = window.sessionStorage.getItem(storageKey);
+        sequence = previous === null ? Math.floor(Math.random() * 90) : Number(previous) + 1;
+        if (!Number.isInteger(sequence) || sequence < 0) sequence = Math.floor(Math.random() * 90);
+        window.sessionStorage.setItem(storageKey, String(sequence));
+    } catch (_) {
+        const previous = Number(form.dataset.demoExampleSequence);
+        sequence = form.dataset.demoExampleSequence !== undefined && Number.isInteger(previous)
+            ? previous + 1
+            : Math.floor(Math.random() * 90);
+    }
+
+    form.dataset.demoExampleSequence = String(sequence);
+    const profile = DEMO_EXAMPLE_PROFILES[sequence % DEMO_EXAMPLE_PROFILES.length];
+    const pair = String(10 + (sequence % 90)).padStart(2, '0');
+
+    return {
+        ...profile,
+        sequence,
+        dni: form.id === 'turnoForm' ? DEMO_TURNOS_DNIS[sequence % DEMO_TURNOS_DNIS.length] : pair.repeat(3),
+        emailTag: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        cuit: `30-${String(12345678 + (sequence % 80000000)).padStart(8, '0')}-${sequence % 10}`,
+        phone: `+54 9 11 5555-${String(100 + (sequence % 9900)).padStart(4, '0')}`,
+        address: `Av. Rivadavia ${1200 + (sequence % 7000)}`,
+        postalCode: String(1000 + (sequence % 8000)),
+        openingTime: ['09:00', '08:30', '10:00'][sequence % 3],
+        closingTime: ['18:00', '17:30', '19:00'][sequence % 3]
+    };
+}
+
 function initDemoPrefillButtons() {
     const inPortal = document.body.matches('.veterinary-portal, .client-portal, .admin-portal');
     if (!inPortal && !document.querySelector('form[data-demo-prefill="true"]')) return;
@@ -230,10 +278,11 @@ function initDemoPrefillButtons() {
 
                 const updated = [];
                 const pendingFiles = [];
+                const example = nextDemoExample(form);
                 getDemoFields(form).forEach((field) => {
                     if (field.type === 'file') {
-                        pendingFiles.push(loadDemoFile(field));
-                    } else if (fillDemoField(field, form)) {
+                        pendingFiles.push(loadDemoFile(field, form, example));
+                    } else if (fillDemoField(field, form, example)) {
                         updated.push(field);
                     }
                 });
@@ -322,7 +371,7 @@ function getDemoFields(form) {
     });
 }
 
-function fillDemoField(field, form) {
+function fillDemoField(field, form, example) {
     const context = getDemoContext(form, field);
 
     if (field.type === 'radio') {
@@ -338,7 +387,7 @@ function fillDemoField(field, form) {
     }
 
     if (field.tagName === 'SELECT') {
-        const preferred = getPreferredOption(context);
+        const preferred = getPreferredOption(context, example);
         const options = Array.from(field.options).filter((option) => !option.disabled && option.value !== '');
         const choice = options.find((option) => preferred.some((term) => normalizeDemoText(`${option.value} ${option.textContent}`).includes(term))) || options[0];
         if (!choice) return false;
@@ -352,7 +401,7 @@ function fillDemoField(field, form) {
     if (field.name === 'auth_code' || /\bauth_code\b/i.test(field.name || '')) return false;
 
     if (field.dataset.datePickerEnhanced && field._vcDatePicker) {
-        const value = getDemoDateValue(context);
+        const value = getDemoDateValue(context, example);
         window.setDatePickerValue(field, value);
         field.dispatchEvent(new Event('input', { bubbles: true }));
         field.dispatchEvent(new Event('change', { bubbles: true }));
@@ -371,7 +420,7 @@ function fillDemoField(field, form) {
         return true;
     }
 
-    const value = getDemoFieldValue(field, context);
+    const value = getDemoFieldValue(field, context, example);
     if (value === null) return false;
     field.value = value;
     field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -404,55 +453,59 @@ function getDemoContext(form, field) {
     ].join(' '));
 }
 
-function getDemoFieldValue(field, context) {
+function getDemoFieldValue(field, context, example) {
     const name = normalizeDemoText(`${field.name} ${field.id} ${field.placeholder}`);
+    if (/dni|documento/.test(name)) return example.dni;
+    if (field.dataset.demoField === 'clinic-name') return example.clinicName;
+    if (field.dataset.demoField === 'user-first-name') return example.firstName;
+    if (field.dataset.demoField === 'user-last-name') return example.lastName;
     if (field.dataset.demoValue !== undefined) return field.dataset.demoValue;
     if (/password|contrasena/.test(name)) return 'VetDemo2026!';
-    if (/responsible.?name|responsable/.test(name)) return 'Lucía Gómez';
-    if (/staff.?count|cantidad.?de.?usuarios/.test(name)) return '4';
+    if (/responsible.?name|responsable/.test(name)) return `${example.firstName} ${example.lastName}`;
+    if (/staff.?count|cantidad.?de.?usuarios/.test(name)) return String(example.staffCount);
     if (/email|correo/.test(name) || field.type === 'email') {
-        const prefix = /clinic|veterinaria/.test(name) ? 'veterinaria.demo' : (/user|responsible|login|acceso/.test(name) ? 'lucia.demo' : 'maria.demo');
-        return `${prefix}.${Date.now().toString().slice(-8)}@example.com`;
+        const toEmailPart = (value) => normalizeDemoText(value).replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+        const prefix = /clinic|veterinaria/.test(name)
+            ? `contacto.${toEmailPart(example.clinicName)}`
+            : toEmailPart(`${example.firstName}.${example.lastName}`);
+        return `${prefix}.${example.emailTag}@example.com`;
     }
-    if (/cuit|tax.?id/.test(name)) return '30-12345678-9';
-    if (/dni|documento/.test(name)) return '99999999';
-    if (/phone|telefono|celular|movil/.test(name) || field.type === 'tel') return '+54 9 11 5555-0101';
-    if (/address|direccion|domicilio|street|calle/.test(name)) return 'Av. Rivadavia 1234';
-    if (/username|usuario/.test(name)) return 'Lucía Demo';
-    if (/localidad|city|ciudad/.test(name)) return 'Buenos Aires';
-    if (/zip|postal|codigo.?postal/.test(name)) return '1001';
+    if (/cuit|tax.?id/.test(name)) return example.cuit;
+    if (/phone|telefono|celular|movil/.test(name) || field.type === 'tel') return example.phone;
+    if (/address|direccion|domicilio|street|calle/.test(name)) return example.address;
+    if (/username|usuario/.test(name)) return `${example.firstName} ${example.lastName}`;
+    if (/localidad|city|ciudad/.test(name)) return example.city;
+    if (/zip|postal|codigo.?postal/.test(name)) return example.postalCode;
 
-    if (/breed|raza/.test(name)) return 'Mestiza';
-    if (/animal.?type|especie/.test(name)) return 'Perro';
-    if (/\bsexo\b|\bsex\b/.test(name)) return 'Hembra';
-    if (/weight|peso/.test(name)) return '8.4';
-    if (/height|altura/.test(name)) return '43';
+    if (/breed|raza/.test(name)) return example.breed;
+    if (/animal.?type|especie/.test(name)) return example.species;
+    if (/\bsexo\b|\bsex\b/.test(name)) return example.sex;
+    if (/weight|peso/.test(name)) return example.weight;
+    if (/height|altura/.test(name)) return example.height;
 
-    if (/subject|asunto/.test(name)) return 'Consulta sobre VetCare para una demostración.';
-    if (/diagnos/.test(name)) return 'Gastroenteritis leve; estado general estable.';
-    if (/treatment|tratamiento/.test(name)) return 'Alimentación liviana, hidratación y control en 48 horas.';
+    if (/subject|asunto/.test(name)) return `Consulta de ${example.firstName} sobre VetCare.`;
+    if (/diagnos/.test(name)) return example.diagnosis;
+    if (/treatment|tratamiento/.test(name)) return example.treatment;
     if (/notes|notas|observaciones|symptom|sintomas|mensaje|message|descripcion|description/.test(name)) {
-        if (/ayuda|contacto|support/.test(context)) return 'Hola, estoy preparando una demostración y quisiera recibir más información sobre VetCare.';
+        if (/ayuda|contacto|support/.test(context)) return `Hola, soy ${example.firstName} y quisiera recibir más información sobre VetCare.`;
         return /consulta|historia|clinical|medic|symptom|sintoma/.test(context)
-            ? 'Paciente activo, hidratado y con buen estado general. Se recomienda control en 48 horas.'
-            : 'Datos de ejemplo para una presentación de VetCare.';
+            ? example.note
+            : `Datos de ejemplo de ${example.clinicName} para una presentación de VetCare.`;
     }
 
-    if (/^name$|pet.?name|mascota/.test(name) || /nombre de la mascota/.test(context)) {
-        if (/clinic_email|cuit|clinic.?name|veterinaria/.test(context)) return 'Veterinaria Demo';
-        if (/medication|medicamento|farmaco|stock/.test(context)) return 'Amoxicilina 250 mg';
-        if (/animal.?type|especie|mascota|pet.?name|agregar_mascota/.test(context)) return 'Luna';
-        return 'María';
+    const isGenericNameField = ['name', 'nombre'].includes(String(field.name || '').toLowerCase());
+    if (/clinic.?name|veterinaria/.test(name)
+        || (isGenericNameField && /nombre de la veterinaria|alta de nueva clinica veterinaria/.test(context))) {
+        return example.clinicName;
     }
-    if (/\bapellido\b|last.?name|surname/.test(name)) return 'Gómez';
+    if (/pet.?name|mascota/.test(name) || /nombre de la mascota/.test(context)) return example.petName;
+    if (/full.?name|nombre.?completo|nombre.?y.?apellido/.test(name)) return `${example.firstName} ${example.lastName}`;
+    if (/\bapellido\b|last.?name|surname/.test(name)) return example.lastName;
     if (/\bnombre\b|first.?name/.test(name)) {
-        if (/veterinaria|clinic|cuit/.test(context)) return 'Veterinaria Demo';
-        if (/usuario|profesional|vet_user/.test(context)) return 'Lucía';
-        return 'María';
+        return example.firstName;
     }
-    if (/clinic.?name|veterinaria/.test(name)) return 'Veterinaria Demo';
-    if (/medication|medicamento|farmaco/.test(name)) return /stock/.test(context) ? 'Producto de ejemplo' : 'Amoxicilina 250 mg';
-    if (/brand|marca/.test(name)) return 'VetCare';
+    if (/medication|medicamento|farmaco/.test(name)) return /stock/.test(context) ? 'Producto de ejemplo' : example.product;
+    if (/brand|marca/.test(name)) return example.brand;
     if (/^role$|rol$/.test(name)) return 'doctor';
 
     if (field.type === 'number') {
@@ -461,28 +514,29 @@ function getDemoFieldValue(field, context) {
         return '1';
     }
     if (field.type === 'password') return 'VetDemo2026!';
-    if (field.type === 'time') return /closing|cierre/i.test(name) ? '18:00' : '09:00';
-    if (field.type === 'text' || field.type === 'url') return 'Ejemplo de presentación';
-    if (field.tagName === 'TEXTAREA') return 'Datos de ejemplo para una presentación de VetCare.';
+    if (field.type === 'time') return /closing|cierre/i.test(name) ? example.closingTime : example.openingTime;
+    if (field.type === 'url') return `https://example.com/vetcare-demo-${example.sequence + 1}`;
+    if (field.type === 'text') return `Ejemplo ${example.sequence + 1} · ${example.firstName}`;
+    if (field.tagName === 'TEXTAREA') return `Datos del ejemplo ${example.sequence + 1} de ${example.clinicName} para la presentación de VetCare.`;
     return null;
 }
 
-function getPreferredOption(context) {
-    if (/animal.?type|especie/.test(context)) return ['perro'];
-    if (/\bsexo\b|\bsex\b/.test(context)) return ['hembra'];
-    if (/province|provincia/.test(context)) return ['buenos aires'];
-    if (/reason|motivo/.test(context)) return ['consulta general', 'consulta', 'control'];
+function getPreferredOption(context, example) {
+    if (/animal.?type|especie/.test(context)) return [normalizeDemoText(example.species)];
+    if (/\bsexo\b|\bsex\b/.test(context)) return [normalizeDemoText(example.sex)];
+    if (/province|provincia/.test(context)) return [normalizeDemoText(example.province)];
+    if (/reason|motivo/.test(context)) return [normalizeDemoText(example.reason), 'consulta general', 'consulta', 'control'];
     if (/status|estado/.test(context)) return ['confirmado', 'pendiente', 'activo'];
     if (/role|rol/.test(context)) return ['doctor', 'veterinario', 'jefe'];
     if (/medication|medicamento|farmaco/.test(context)) return ['otro'];
     return [];
 }
 
-function getDemoDateValue(context) {
+function getDemoDateValue(context, example) {
     const date = new Date();
-    if (/birth|nacimiento|\bfecha de nacimiento\b/.test(context)) date.setFullYear(date.getFullYear() - 4);
-    else if (/next.?dose|proxima.?dosis|proximo.?refuerzo/.test(context)) date.setDate(date.getDate() + 30);
-    else date.setFullYear(date.getFullYear() + 1);
+    if (/birth|nacimiento|\bfecha de nacimiento\b/.test(context)) date.setFullYear(date.getFullYear() - example.age);
+    else if (/next.?dose|proxima.?dosis|proximo.?refuerzo/.test(context)) date.setDate(date.getDate() + 20 + (example.sequence % 25));
+    else date.setFullYear(date.getFullYear() + 1 + (example.sequence % 2));
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
@@ -537,13 +591,17 @@ function setDemoAppointmentPicker(field, value) {
     picker.sync();
 }
 
-async function loadDemoFile(input) {
+async function loadDemoFile(input, form, example) {
     const acceptsWebp = /\.webp|image\/webp/i.test(input.accept || '');
-    const isPetImage = /pet|mascota|photo|foto/i.test(`${input.name} ${input.id}`);
-    let asset = isPetImage && acceptsWebp ? 'perro_generico.webp' : 'admin_generico.jpg';
+    const hasAnimalType = Boolean(form?.querySelector('[name="animal_type"]'));
+    const isPetImage = hasAnimalType || /pet|mascota/i.test(`${input.name} ${input.id}`);
+    const animalType = form?.querySelector('[name="animal_type"]')?.value || example?.species || '';
+    const petAvatarUrl = isPetImage ? detectPetAvatar(animalType) : '';
+    const petAvatarAsset = petAvatarUrl ? petAvatarUrl.split('/').pop().split('?')[0] : '';
+    let asset = isPetImage && acceptsWebp ? (petAvatarAsset || 'otro_generico.webp') : 'admin_generico.jpg';
     if (!acceptsWebp && /image\/jpeg|\.jpe?g/i.test(input.accept || '')) asset = 'admin_generico.jpg';
     if (!isDemoFileAccepted(input.accept, asset)) {
-        asset = acceptsWebp ? 'perro_generico.webp' : 'admin_generico.jpg';
+        asset = isPetImage && acceptsWebp ? (petAvatarAsset || 'otro_generico.webp') : 'admin_generico.jpg';
         if (!isDemoFileAccepted(input.accept, asset)) return false;
     }
 
