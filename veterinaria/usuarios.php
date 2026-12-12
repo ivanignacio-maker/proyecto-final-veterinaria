@@ -468,11 +468,11 @@ require_once __DIR__ . '/../includes/header.php';
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
                 <div class="form-group">
                     <label style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px;">Nombre *</label>
-                    <input type="text" name="new_nombre" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Ej. Santiago">
+                    <input type="text" name="new_nombre" data-demo-field="user-first-name" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Ej. Santiago">
                 </div>
                 <div class="form-group">
                     <label style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px;">Apellido *</label>
-                    <input type="text" name="new_apellido" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Ej. Romero">
+                    <input type="text" name="new_apellido" data-demo-field="user-last-name" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Ej. Romero">
                 </div>
             </div>
 
@@ -493,7 +493,7 @@ require_once __DIR__ . '/../includes/header.php';
 
             <div class="form-group" style="margin-bottom: 22px;">
                 <label style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px;">Contraseña inicial *</label>
-                <input type="password" name="new_password" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Contraseña de ingreso inicial" autocomplete="new-password">
+                <input type="text" name="new_password" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;" placeholder="Contraseña de ingreso inicial" autocomplete="new-password">
             </div>
 
             <div style="display: flex; gap: 10px; justify-content: flex-end;">

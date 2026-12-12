@@ -178,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
             <div>
                 <label for="turnoDni">DNI del cliente</label>
                 <div class="turno-dni-row">
-                    <input id="turnoDni" name="dni" value="<?= e($form['dni']) ?>" placeholder="Ej. 30123456" inputmode="numeric" autocomplete="off" data-demo-value="464646" required>
+                    <input id="turnoDni" name="dni" value="<?= e($form['dni']) ?>" placeholder="Ej. 464646" inputmode="numeric" autocomplete="off" required>
                     <button type="button" class="btn secondary" id="turnoBuscar">
                         <i class="fa-solid fa-magnifying-glass"></i> Buscar
                     </button>
