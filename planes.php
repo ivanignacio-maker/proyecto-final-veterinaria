@@ -37,11 +37,11 @@
                 
                 <div class="pricing-price-wrap">
                     <span class="price-currency">USD</span>
-                    <span class="price-amount" data-monthly="21,66" data-annual="17,32">17,32</span>
+                    <span class="price-amount" data-monthly="19,99" data-annual="15,99">15,99</span>
                     <span class="price-period">/mes (facturado anual)</span>
                 </div>
-                <p class="price-total-note" data-monthly="USD 259,92 al año" data-annual="USD 207,90 al año">USD 207,90 al año</p>
-                <p class="price-reference-note">Pago por Mercado Pago en pesos: ARS $34.000 mensual o ARS $326.400 anual. Equivalencia de referencia según ARS 1.570/USD (BNA, 04/11/2026).</p>
+                <p class="price-total-note" data-monthly="USD 239,88 al año" data-annual="USD 191,90 al año">USD 191,90 al año</p>
+                <p class="price-reference-note">Pago por Mercado Pago en pesos: ARS $31.384 mensual o ARS $301.283 anual. Equivalencia de referencia según ARS 1.570/USD (BNA, 04/11/2026).</p>
 
                 <ul class="pricing-features-list">
                     <li class="pricing-feature-item">
