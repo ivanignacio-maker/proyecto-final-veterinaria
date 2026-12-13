@@ -53,7 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_status'])) {
             throw $ex;
         }
 
-        header('Location: ' . url('turnos/index.php'));
+        $returnUrl = url('turnos/index.php' . (!empty($_GET['mine']) ? '?mine=1' : ''));
+        header('Location: ' . $returnUrl);
         exit;
     }
 }
@@ -390,7 +391,7 @@ require __DIR__ . '/../includes/header.php';
                         elseif ($r['status'] === 'Solicitado') $statusClass = 'badge-warning';
                         elseif ($r['status'] === 'Cancelado') $statusClass = 'badge-danger';
                     ?>
-                    <tr>
+                    <tr id="appointment-row-<?= (int)$r['id'] ?>">
                         <td>
                             <strong><?= date('d/m/Y', strtotime($r['appointment_at'])) ?></strong><br>
                             <span class="muted"><?= date('H:i', strtotime($r['appointment_at'])) ?> hs</span>
@@ -416,7 +417,7 @@ require __DIR__ . '/../includes/header.php';
                             </span>
                         </td>
                         <td>
-                            <form method="post" style="display: flex; gap: 6px; align-items: center;">
+                            <form method="post" data-preserve-agenda-scroll style="display: flex; gap: 6px; align-items: center;">
                                 <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                                 <input type="hidden" name="change_status" value="1">
                                 <input type="hidden" name="appointment_id" value="<?= (int)$r['id'] ?>">
@@ -438,5 +439,43 @@ require __DIR__ . '/../includes/header.php';
         </table>
     <?php endif; ?>
 </div>
+
+<script>
+(function () {
+    const storageKey = 'vetcare-turnos-scroll:' + location.pathname + location.search;
+
+    document.addEventListener('submit', function (event) {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-preserve-agenda-scroll')) return;
+        const row = form.closest('tr[id]');
+        if (!row) return;
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify({
+                rowId: row.id,
+                viewportTop: row.getBoundingClientRect().top,
+                scrollY: window.scrollY
+            }));
+        } catch (_) {}
+    });
+
+    let savedPosition = null;
+    try {
+        const stored = sessionStorage.getItem(storageKey);
+        if (stored) {
+            savedPosition = JSON.parse(stored);
+            sessionStorage.removeItem(storageKey);
+        }
+    } catch (_) {}
+    if (!savedPosition) return;
+
+    requestAnimationFrame(function () {
+        const row = savedPosition.rowId ? document.getElementById(savedPosition.rowId) : null;
+        const top = row
+            ? window.scrollY + row.getBoundingClientRect().top - Number(savedPosition.viewportTop || 0)
+            : Number(savedPosition.scrollY || 0);
+        window.scrollTo(0, Math.max(0, top));
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

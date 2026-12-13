@@ -220,7 +220,7 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="post" action="<?= url('ayuda.php') ?>#contacto" class="auth-form" id="supportForm" data-demo-prefill="true" style="margin-top: 16px;">
+    <form method="post" action="<?= url('ayuda.php') ?>#contacto" class="auth-form" id="supportForm" data-demo-prefill="true" data-demo-support-role="<?= $isVet ? 'veterinaria' : 'tutor' ?>" style="margin-top: 16px;">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
         <div class="help-form-grid">
@@ -228,14 +228,14 @@ require __DIR__ . '/includes/header.php';
                 <label for="nombre"><span>Nombre y apellido *</span></label>
                 <div class="input-icon-wrapper">
                     <span class="field-icon"><i class="fa-solid fa-user"></i></span>
-                    <input id="nombre" name="nombre" value="<?= e($form['nombre']) ?>" maxlength="120" required autocomplete="name">
+                    <input id="nombre" name="nombre" value="<?= e($form['nombre']) ?>" maxlength="120" required autocomplete="name" data-demo-preserve="true">
                 </div>
             </div>
             <div class="form-group">
                 <label for="email"><span>Correo para responderte *</span></label>
                 <div class="input-icon-wrapper">
                     <span class="field-icon"><i class="fa-solid fa-envelope"></i></span>
-                    <input id="email" type="email" name="email" value="<?= e($form['email']) ?>" maxlength="190" required autocomplete="email">
+                    <input id="email" type="email" name="email" value="<?= e($form['email']) ?>" maxlength="190" required autocomplete="email" data-demo-preserve="true">
                 </div>
             </div>
             <div class="form-group">

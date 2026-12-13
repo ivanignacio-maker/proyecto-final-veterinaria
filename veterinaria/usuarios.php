@@ -615,24 +615,32 @@ function openEditUserModal(user) {
     openModal('modalEditarUsuario');
 }
 
-function confirmChangeStatus(userId, fullName, newActive, isOnlyOwner) {
+async function confirmChangeStatus(userId, fullName, newActive, isOnlyOwner) {
     if (newActive === 0) {
         if (isOnlyOwner) {
-            alert('No es posible dar de baja a este usuario porque es el único Dueño/a activo de la clínica.');
+            await window.showAppNotice('No es posible dar de baja a este usuario porque es el único Dueño/a activo de la clínica.', {
+                title: 'No se puede dar de baja',
+                confirmLabel: 'Entendido'
+            });
             return;
         }
-        if (!confirm('¿Estás seguro de que querés dar de baja a "' + fullName + '"?\nEl usuario no podrá volver a iniciar sesión hasta que sea reactivado.')) {
-            return;
-        }
+        const confirmed = await window.showAppConfirm('¿Querés dar de baja a "' + fullName + '"? No podrá volver a iniciar sesión hasta que reactives su acceso.', {
+            title: 'Dar de baja usuario',
+            confirmLabel: 'Dar de baja',
+            variant: 'danger'
+        });
+        if (!confirmed) return;
     } else {
-        if (!confirm('¿Deseás reactivar el acceso para "' + fullName + '"?')) {
-            return;
-        }
+        const confirmed = await window.showAppConfirm('¿Querés reactivar el acceso de "' + fullName + '"?', {
+            title: 'Reactivar usuario',
+            confirmLabel: 'Reactivar'
+        });
+        if (!confirmed) return;
     }
 
     document.getElementById('statusUserId').value = userId;
     document.getElementById('statusNewActive').value = newActive;
-    document.getElementById('formCambiarEstado').submit();
+    document.getElementById('formCambiarEstado').requestSubmit();
 }
 </script>
 

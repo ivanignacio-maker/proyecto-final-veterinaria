@@ -204,6 +204,7 @@ require __DIR__ . '/../includes/header.php';
     .stock-action-card > form > select { width: 100%; min-height: 42px; box-sizing: border-box; }
     .stock-action-card > form > input[type="number"] { margin-bottom: 12px; }
     .stock-action-card > form > button { align-self: stretch; width: 100%; justify-content: center; min-height: 48px; margin-top: auto; white-space: nowrap; }
+    .stock-action-card-delete > form::before { content: ""; display: block; flex: 0 0 36px; }
     .stock-table-wrap { overflow-x: auto; }
     .stock-table-wrap table { min-width: 1040px; }
     .stock-sort-button { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; color: inherit; font: inherit; text-transform: inherit; cursor: pointer; }
@@ -305,7 +306,7 @@ require __DIR__ . '/../includes/header.php';
             </form>
         </article>
 
-        <article class="card stock-action-card">
+        <article class="card stock-action-card stock-action-card-delete">
             <h2><i class="fa-solid fa-trash-can" style="color: var(--red); margin-right: 7px;" aria-hidden="true"></i>Eliminar producto</h2>
             <p class="muted">La confirmación evita quitar un producto por error. Las consultas conservarán su nombre.</p>
             <form method="post" id="delete-medication-form">
@@ -443,11 +444,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const select = document.getElementById('delete-medication');
     if (!form || !select) return;
 
-    form.addEventListener('submit', function (event) {
-        const name = select.options[select.selectedIndex]?.text || 'este producto';
-        if (!select.value || !window.confirm('¿Eliminar ' + name + ' del inventario? Las consultas anteriores conservarán el nombre del producto.')) {
-            event.preventDefault();
+    let confirmDeleteApproved = false;
+    form.addEventListener('submit', async function (event) {
+        if (confirmDeleteApproved) {
+            confirmDeleteApproved = false;
+            return;
         }
+        event.preventDefault();
+        const name = select.options[select.selectedIndex]?.text || 'este producto';
+        if (!select.value || typeof window.showAppConfirm !== 'function') return;
+        const confirmed = await window.showAppConfirm('¿Eliminar ' + name + ' del inventario? Las consultas anteriores conservarán el nombre del producto.', {
+            title: 'Eliminar producto',
+            confirmLabel: 'Eliminar',
+            variant: 'danger'
+        });
+        if (!confirmed) return;
+        confirmDeleteApproved = true;
+        form.requestSubmit(event.submitter || undefined);
     });
 
     const search = document.getElementById('medication-search');
