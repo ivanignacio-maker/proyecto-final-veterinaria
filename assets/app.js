@@ -14,7 +14,71 @@ document.addEventListener('change', function(e) {
     }
 });
 
-// Confirmaciones automáticas para enlaces y botones con data-confirm
+const appConfirmBypassForms = new WeakSet();
+let appConfirmDialog = null;
+
+function ensureAppConfirmDialog() {
+    if (appConfirmDialog) return appConfirmDialog;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'app-confirm-dialog';
+    dialog.setAttribute('aria-labelledby', 'appConfirmTitle');
+    dialog.innerHTML = `
+        <div class="app-confirm-dialog__content">
+            <div class="app-confirm-dialog__icon" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <div class="app-confirm-dialog__copy">
+                <h2 id="appConfirmTitle">Confirmar acción</h2>
+                <p class="app-confirm-dialog__message"></p>
+            </div>
+        </div>
+        <div class="app-confirm-dialog__actions">
+            <button type="button" class="btn secondary app-confirm-dialog__cancel">Cancelar</button>
+            <button type="button" class="btn primary app-confirm-dialog__accept">Confirmar</button>
+        </div>`;
+    document.body.appendChild(dialog);
+
+    dialog.querySelector('.app-confirm-dialog__cancel').addEventListener('click', () => dialog.close('cancel'));
+    dialog.querySelector('.app-confirm-dialog__accept').addEventListener('click', () => dialog.close('confirm'));
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close('cancel');
+    });
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        dialog.close('cancel');
+    });
+    appConfirmDialog = dialog;
+    return dialog;
+}
+
+window.showAppConfirm = function (message, options = {}) {
+    const dialog = ensureAppConfirmDialog();
+    const destructive = options.variant === 'danger';
+    const notice = options.notice === true;
+    dialog.querySelector('#appConfirmTitle').textContent = options.title || (destructive ? 'Confirmar eliminación' : 'Confirmar acción');
+    dialog.querySelector('.app-confirm-dialog__message').textContent = message || '¿Estás seguro de continuar?';
+    dialog.querySelector('.app-confirm-dialog__icon').innerHTML = notice
+        ? '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>';
+    dialog.querySelector('.app-confirm-dialog__cancel').hidden = notice;
+    const accept = dialog.querySelector('.app-confirm-dialog__accept');
+    accept.textContent = options.confirmLabel || (notice ? 'Entendido' : 'Confirmar');
+    accept.classList.toggle('danger', destructive);
+    accept.classList.toggle('primary', !destructive);
+    dialog.classList.toggle('is-danger', destructive);
+    dialog.classList.toggle('is-notice', notice);
+
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+        dialog.showModal();
+        dialog.querySelector('.app-confirm-dialog__cancel').focus();
+    });
+};
+
+window.showAppNotice = function (message, options = {}) {
+    return window.showAppConfirm(message, { ...options, notice: true });
+};
+
+// Confirmaciones en el sitio para enlaces y envíos marcados con data-confirm.
 document.addEventListener('click', function(e) {
     const previewLink = e.target.closest('.js-attachment-preview');
     if (previewLink) {
@@ -27,13 +91,47 @@ document.addEventListener('click', function(e) {
         closeAttachmentPreview();
     }
 
-    const el = e.target.closest('[data-confirm]');
-    if (el) {
-        if (!confirm(el.dataset.confirm || '¿Estás seguro de continuar?')) {
-            e.preventDefault();
-        }
-    }
+    const el = e.target.closest('a[data-confirm]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.appConfirmPending === 'true') return;
+    el.dataset.appConfirmPending = 'true';
+    window.showAppConfirm(el.dataset.confirm, {
+        title: el.dataset.confirmTitle,
+        confirmLabel: el.dataset.confirmLabel,
+        variant: el.dataset.confirmVariant
+    }).then((confirmed) => {
+        delete el.dataset.appConfirmPending;
+        if (confirmed) window.location.assign(el.href);
+    });
 });
+
+document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (appConfirmBypassForms.has(form)) {
+        appConfirmBypassForms.delete(form);
+        return;
+    }
+
+    const source = event.submitter?.closest('[data-confirm]') || form.closest('[data-confirm]');
+    if (!source) return;
+    event.preventDefault();
+    if (form.dataset.appConfirmPending === 'true') return;
+    form.dataset.appConfirmPending = 'true';
+
+    window.showAppConfirm(source.dataset.confirm, {
+        title: source.dataset.confirmTitle,
+        confirmLabel: source.dataset.confirmLabel,
+        variant: source.dataset.confirmVariant
+    }).then((confirmed) => {
+        delete form.dataset.appConfirmPending;
+        if (!confirmed) return;
+        appConfirmBypassForms.add(form);
+        if (typeof form.requestSubmit === 'function') form.requestSubmit(event.submitter || undefined);
+        else form.submit();
+    });
+}, true);
 
 function openAttachmentPreview(link) {
     const modal = document.getElementById('attachmentPreviewModal');
@@ -202,7 +300,48 @@ const DEMO_EXAMPLE_PROFILES = [
     { firstName: 'Julián', lastName: 'Castro', petName: 'Copo', clinicName: 'Veterinaria Patitas', city: 'Salta', province: 'Salta', species: 'Gato', sex: 'Macho', breed: 'Blanco europeo', weight: '4.3', height: '27', age: 8, staffCount: 3, reason: 'Consulta general', diagnosis: 'Leve sensibilidad digestiva; hidratación adecuada.', treatment: 'Ofrecer dieta suave y observar la evolución por 48 horas.', note: 'Paciente colaborador. Se aconseja registrar cualquier cambio.', product: 'Probiótico veterinario', brand: 'VetCare' }
 ];
 
+const DEMO_EMAIL_FIRST_WORDS = [
+    'huella', 'patita', 'bigotes', 'peludo', 'animal', 'mascota', 'cuidado', 'salud', 'bienestar', 'felino',
+    'canino', 'vital', 'noble', 'fiel', 'tierno', 'alegre', 'sano', 'amigo', 'compania', 'hocico'
+];
+const DEMO_EMAIL_SECOND_WORDS = [
+    'veterinaria', 'clinica', 'mascota', 'animal', 'consulta', 'vacuna', 'cuidado', 'bienestar', 'felino', 'canino',
+    'bigotes', 'peludo', 'salud', 'patitas', 'huellas', 'adopcion', 'ronroneo', 'compania', 'rescate', 'vet'
+];
+const DEMO_APPOINTMENT_OTHER_MOTIVES = [
+    'Evaluación de alergia estacional', 'Consulta por cambios en el apetito', 'Revisión de movilidad y articulaciones',
+    'Orientación sobre alimentación', 'Control de irritación en la piel', 'Consulta por tos ocasional',
+    'Revisión de una molestia en la pata', 'Seguimiento de sensibilidad digestiva'
+];
+const DEMO_TUTOR_SUPPORT_MESSAGES = [
+    'No puedo ver el último estudio adjunto en la ficha de mi mascota. ¿Podrían indicarme cómo consultarlo?',
+    'La agenda no me permite elegir el horario que necesito. ¿Me ayudan a revisar la disponibilidad?',
+    'Necesito actualizar un dato de mi cuenta y no encuentro dónde hacerlo. ¿Podrían orientarme?',
+    'Quisiera saber cómo recuperar el acceso a una mascota que compartía con otro tutor.',
+    'Tengo una consulta sobre las notificaciones de vacunas y los recordatorios de próximos controles.'
+];
+const DEMO_VET_SUPPORT_MESSAGES = [
+    'Al abrir el historial de una mascota, los archivos adjuntos no aparecen. ¿Podrían ayudarme a revisarlo?',
+    'La agenda no refleja correctamente la disponibilidad horaria de la clínica. ¿Me ayudan a verificarla?',
+    'Necesito revisar los permisos de acceso de un integrante del equipo y no encuentro la opción.',
+    'El inventario no muestra el último movimiento de un producto. ¿Podrían indicarme cómo actualizarlo?',
+    'Al consultar una ficha clínica, los registros recientes tardan en cargar y necesito revisarlos.',
+    'Quisiera confirmar cómo se notifican a los tutores los próximos controles y vacunas.'
+];
+
 const DEMO_TURNOS_DNIS = ['464646', '474747', '505050'];
+const DEMO_STOCK_PRODUCTS = [
+    'Vacuna antirrábica veterinaria',
+    'Vacuna séxtuple canina',
+    'Vacuna triple felina',
+    'Amoxicilina veterinaria',
+    'Meloxicam veterinario',
+    'Antiparasitario interno para perros',
+    'Antiparasitario para gatos',
+    'Pipeta antipulgas canina',
+    'Solución ótica veterinaria',
+    'Probiótico veterinario'
+];
 
 function nextDemoExample(form) {
     const formKey = form.id || form.getAttribute('action') || form.querySelector('h1, h2, h3, legend')?.textContent || 'formulario';
@@ -229,7 +368,6 @@ function nextDemoExample(form) {
         ...profile,
         sequence,
         dni: form.id === 'turnoForm' ? DEMO_TURNOS_DNIS[sequence % DEMO_TURNOS_DNIS.length] : pair.repeat(3),
-        emailTag: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
         cuit: `30-${String(12345678 + (sequence % 80000000)).padStart(8, '0')}-${sequence % 10}`,
         phone: `+54 9 11 5555-${String(100 + (sequence % 9900)).padStart(4, '0')}`,
         address: `Av. Rivadavia ${1200 + (sequence % 7000)}`,
@@ -252,7 +390,9 @@ function initDemoPrefillButtons() {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn-demo-prefill';
-        button.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Cargar ejemplo</span>';
+        button.setAttribute('aria-label', 'Cargar ejemplo');
+        button.title = 'Cargar ejemplo';
+        button.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>';
 
         const status = document.createElement('span');
         status.className = 'demo-prefill-status';
@@ -317,7 +457,8 @@ function initDemoPrefillButtons() {
                     const needsExistingPet = form.id === 'turnoForm' && form.querySelector('#turnoPet')?.disabled;
                     const needsUploadClick = filesLoaded && form.querySelector('input[type="file"][data-demo-prefill-ready="true"]');
                     if (needsUploadClick) {
-                        button.querySelector('span').textContent = 'Subir archivo de ejemplo';
+                        button.setAttribute('aria-label', 'Subir archivo de ejemplo');
+                        button.title = 'Subir archivo de ejemplo';
                         status.textContent = 'Archivo de muestra listo. Tocá de nuevo para subirlo.';
                     } else if (demoAuthCodeLoaded) {
                         status.textContent = 'Ejemplo y código temporal cargados. El código vence en 30 minutos; revisá los datos antes de guardar.';
@@ -373,6 +514,7 @@ function getDemoFields(form) {
 
 function fillDemoField(field, form, example) {
     const context = getDemoContext(form, field);
+    if (field.dataset.demoPreserve === 'true') return false;
 
     if (field.type === 'radio') {
         if (field.checked) return true;
@@ -443,6 +585,7 @@ function getDemoContext(form, field) {
         location.pathname,
         form.id,
         formTitle,
+        form.dataset.demoSupportRole,
         field.name,
         field.id,
         field.placeholder,
@@ -464,11 +607,7 @@ function getDemoFieldValue(field, context, example) {
     if (/responsible.?name|responsable/.test(name)) return `${example.firstName} ${example.lastName}`;
     if (/staff.?count|cantidad.?de.?usuarios/.test(name)) return String(example.staffCount);
     if (/email|correo/.test(name) || field.type === 'email') {
-        const toEmailPart = (value) => normalizeDemoText(value).replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
-        const prefix = /clinic|veterinaria/.test(name)
-            ? `contacto.${toEmailPart(example.clinicName)}`
-            : toEmailPart(`${example.firstName}.${example.lastName}`);
-        return `${prefix}.${example.emailTag}@example.com`;
+        return getDemoEmail(name, example.sequence, context, example);
     }
     if (/cuit|tax.?id/.test(name)) return example.cuit;
     if (/phone|telefono|celular|movil/.test(name) || field.type === 'tel') return example.phone;
@@ -483,23 +622,32 @@ function getDemoFieldValue(field, context, example) {
     if (/weight|peso/.test(name)) return example.weight;
     if (/height|altura/.test(name)) return example.height;
 
+    if (/reason.?other|motivo.?otro/.test(name)) return DEMO_APPOINTMENT_OTHER_MOTIVES[example.sequence % DEMO_APPOINTMENT_OTHER_MOTIVES.length];
     if (/subject|asunto/.test(name)) return `Consulta de ${example.firstName} sobre VetCare.`;
     if (/diagnos/.test(name)) return example.diagnosis;
     if (/treatment|tratamiento/.test(name)) return example.treatment;
     if (/notes|notas|observaciones|symptom|sintomas|mensaje|message|descripcion|description/.test(name)) {
-        if (/ayuda|contacto|support/.test(context)) return `Hola, soy ${example.firstName} y quisiera recibir más información sobre VetCare.`;
+        if (/ayuda|contacto|support/.test(context)) {
+            const messages = /veterinaria/.test(context) ? DEMO_VET_SUPPORT_MESSAGES : DEMO_TUTOR_SUPPORT_MESSAGES;
+            return messages[example.sequence % messages.length];
+        }
         return /consulta|historia|clinical|medic|symptom|sintoma/.test(context)
             ? example.note
             : `Datos de ejemplo de ${example.clinicName} para una presentación de VetCare.`;
     }
 
     const isGenericNameField = ['name', 'nombre'].includes(String(field.name || '').toLowerCase());
+    if (isGenericNameField && /stock\/index\.php/.test(context)) {
+        return DEMO_STOCK_PRODUCTS[example.sequence % DEMO_STOCK_PRODUCTS.length];
+    }
+    if (isGenericNameField && /mascotas\/nueva|agregar mascota|nueva mascota|new_pet/.test(context)) return example.petName;
     if (/clinic.?name|veterinaria/.test(name)
         || (isGenericNameField && /nombre de la veterinaria|alta de nueva clinica veterinaria/.test(context))) {
         return example.clinicName;
     }
     if (/pet.?name|mascota/.test(name) || /nombre de la mascota/.test(context)) return example.petName;
     if (/full.?name|nombre.?completo|nombre.?y.?apellido/.test(name)) return `${example.firstName} ${example.lastName}`;
+    if (/contacto\.php/.test(context) && /nombre/.test(name)) return `${example.firstName} ${example.lastName}`;
     if (/\bapellido\b|last.?name|surname/.test(name)) return example.lastName;
     if (/\bnombre\b|first.?name/.test(name)) {
         return example.firstName;
@@ -521,11 +669,37 @@ function getDemoFieldValue(field, context, example) {
     return null;
 }
 
+function getDemoEmail(fieldName, sequence, context, example) {
+    const isPublicContact = /contacto\.php/.test(context);
+    const publicContactTutor = isPublicContact && /tipo_usuario particular/.test(context);
+    const publicContactClinic = isPublicContact && /tipo_usuario veterinaria/.test(context);
+    const userEmail = /responsible|responsable|user|usuario|login|access|acceso|new.?email|owner|tutor|client|cliente/.test(fieldName)
+        || /admin\/clientes|clientes\/nuevo|registro_cliente/.test(context)
+        || publicContactTutor;
+    if (userEmail) {
+        const firstName = normalizeDemoText(example.firstName).replace(/[^a-z0-9]/g, '');
+        const lastName = normalizeDemoText(example.lastName).replace(/[^a-z0-9]/g, '');
+        const digits = String(100 + Math.floor(Math.random() * 900));
+        return `${firstName}.${lastName}${digits}@example.com`;
+    }
+
+    const roleOffset = publicContactClinic
+        ? 0
+        : /responsible|responsable|user|usuario|login|access|acceso|new.?email/.test(fieldName)
+        ? 7
+        : /clinic|veterinaria/.test(fieldName)
+            ? 0
+            : 14;
+    const firstWord = DEMO_EMAIL_FIRST_WORDS[(sequence + roleOffset) % DEMO_EMAIL_FIRST_WORDS.length];
+    const secondWord = DEMO_EMAIL_SECOND_WORDS[(Math.floor(sequence / DEMO_EMAIL_FIRST_WORDS.length) + roleOffset) % DEMO_EMAIL_SECOND_WORDS.length];
+    return `${firstWord}.${secondWord}@example.com`;
+}
+
 function getPreferredOption(context, example) {
+    if (/reason|motivo/.test(context)) return ['otro'];
     if (/animal.?type|especie/.test(context)) return [normalizeDemoText(example.species)];
     if (/\bsexo\b|\bsex\b/.test(context)) return [normalizeDemoText(example.sex)];
     if (/province|provincia/.test(context)) return [normalizeDemoText(example.province)];
-    if (/reason|motivo/.test(context)) return [normalizeDemoText(example.reason), 'consulta general', 'consulta', 'control'];
     if (/status|estado/.test(context)) return ['confirmado', 'pendiente', 'activo'];
     if (/role|rol/.test(context)) return ['doctor', 'veterinario', 'jefe'];
     if (/medication|medicamento|farmaco/.test(context)) return ['otro'];

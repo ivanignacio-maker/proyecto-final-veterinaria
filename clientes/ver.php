@@ -125,9 +125,6 @@ require __DIR__ . '/../includes/header.php';
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
         <h2 style="margin: 0;"><i class="fa-solid fa-paw" style="color: var(--green); margin-right: 8px;"></i>Mascotas a cargo (<?= count($pets) ?>)</h2>
-        <a class="btn secondary" href="<?= url('mascotas/nueva.php?client_id=' . $id) ?>" style="font-size: 13px; padding: 8px 14px;">
-            <i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Nueva mascota
-        </a>
     </div>
     
     <?php if (!$pets): ?>

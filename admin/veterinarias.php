@@ -308,17 +308,17 @@ require __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <div style="overflow-x: auto;">
-    <table>
+    <div class="admin-vet-table-wrap">
+    <table class="admin-vet-table" id="adminVetTable">
         <thead>
             <tr>
-                <th style="width: 70px;">ID</th>
-                <th>Veterinaria</th>
-                <th>Correo de contacto</th>
-                <th>Dirección</th>
-                <th style="min-width: 150px; white-space: nowrap;">Veterinarios</th>
-                <th>Estado</th>
-                <th style="min-width: 270px; white-space: nowrap;">Acción</th>
+                <th scope="col" aria-sort="none"><button type="button" class="admin-vet-sort" data-vet-sort="id">ID <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                <th scope="col" aria-sort="ascending"><button type="button" class="admin-vet-sort" data-vet-sort="name">Veterinaria <i class="fa-solid fa-sort-up" aria-hidden="true"></i></button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="admin-vet-sort" data-vet-sort="email">Correo de contacto <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="admin-vet-sort" data-vet-sort="address">Dirección <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="admin-vet-sort" data-vet-sort="users">Veterinarios <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                <th scope="col" aria-sort="none"><button type="button" class="admin-vet-sort" data-vet-sort="status">Estado <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -335,7 +335,13 @@ require __DIR__ . '/../includes/header.php';
                 $isActive = (bool)$r['active'];
                 $address = clinic_full_address($r);
                 ?>
-                <tr>
+                <tr data-vet-sort-row="true"
+                    data-sort-id="<?= (int)$r['id'] ?>"
+                    data-sort-name="<?= e($r['name']) ?>"
+                    data-sort-email="<?= e($r['email']) ?>"
+                    data-sort-address="<?= e($address) ?>"
+                    data-sort-users="<?= (int)$r['users'] ?>"
+                    data-sort-status="<?= $isActive ? 'Activa' : 'Suspendida' ?>">
                     <td>
                         <span class="pill" style="font-family: monospace; font-weight: 700;">#<?= (int)$r['id'] ?></span>
                     </td>
@@ -344,8 +350,8 @@ require __DIR__ . '/../includes/header.php';
                     </td>
                     <td><?= e($r['email']) ?></td>
                     <td><?= $address !== '' ? e($address) : '<span class="muted">Sin dirección</span>' ?></td>
-                    <td style="white-space: nowrap;">
-                        <span class="pill pill-users"><i class="fa-solid fa-user-doctor" style="color: var(--green);"></i> <?= (int)$r['users'] ?> usuario<?= (int)$r['users'] === 1 ? '' : 's' ?> activo<?= (int)$r['users'] === 1 ? '' : 's' ?></span>
+                    <td>
+                        <span class="pill pill-users"><i class="fa-solid fa-user-doctor" style="color: var(--green);"></i> <?= (int)$r['users'] ?> usuario<?= (int)$r['users'] === 1 ? '' : 's' ?></span>
                     </td>
                     <td>
                         <span class="badge <?= $isActive ? 'badge-success' : 'badge-danger' ?>">
@@ -353,14 +359,18 @@ require __DIR__ . '/../includes/header.php';
                         </span>
                     </td>
                     <td>
-                        <div style="display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap;">
-                            <a class="btn secondary btn-sm" style="padding: 6px 9px !important; font-size: 12px !important;" href="<?= url('admin/soporte_veterinaria.php?id=' . (int)$r['id']) ?>" rel="noopener">
+                        <div class="admin-vet-actions">
+                            <a class="btn secondary btn-sm" href="<?= url('admin/soporte_veterinaria.php?id=' . (int)$r['id']) ?>" rel="noopener">
                                 Ver
                             </a>
-                            <a class="btn primary btn-sm" style="padding: 6px 9px !important; font-size: 12px !important;" href="<?= url('admin/editar_veterinaria.php?id=' . (int)$r['id']) ?>">
+                            <a class="btn primary btn-sm" href="<?= url('admin/editar_veterinaria.php?id=' . (int)$r['id']) ?>">
                                 Editar
                             </a>
-                            <a class="btn secondary btn-sm" style="padding: 6px 9px !important; font-size: 12px !important;" href="<?= url('admin/veterinarias.php?toggle=' . (int)$r['id']) ?>" data-confirm="¿Cambiar estado de esta veterinaria?">
+                            <a class="btn secondary btn-sm" href="<?= url('admin/veterinarias.php?toggle=' . (int)$r['id']) ?>"
+                               data-confirm="<?= $isActive ? '¿Suspender esta veterinaria? Sus usuarios perderán el acceso hasta que la actives nuevamente.' : '¿Activar esta veterinaria?' ?>"
+                               data-confirm-title="<?= $isActive ? 'Suspender veterinaria' : 'Activar veterinaria' ?>"
+                               data-confirm-label="<?= $isActive ? 'Suspender' : 'Activar' ?>"
+                               data-confirm-variant="<?= $isActive ? 'danger' : 'primary' ?>">
                                 <?= $isActive ? 'Suspender' : 'Activar' ?>
                             </a>
                         </div>
@@ -371,6 +381,34 @@ require __DIR__ . '/../includes/header.php';
     </table>
     </div>
 </div>
+
+<style>
+    .admin-vet-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .admin-vet-table { width: 100%; table-layout: fixed; }
+    .admin-vet-table th, .admin-vet-table td { box-sizing: border-box; padding: 12px 10px; overflow-wrap: normal; }
+    .admin-vet-table th:nth-child(1) { width: 5%; }
+    .admin-vet-table th:nth-child(2) { width: 16%; }
+    .admin-vet-table th:nth-child(3) { width: 20%; }
+    .admin-vet-table th:nth-child(4) { width: 18%; }
+    .admin-vet-table th:nth-child(5) { width: 13%; }
+    .admin-vet-table th:nth-child(6) { width: 12%; }
+    .admin-vet-table th:nth-child(7) { width: 16%; }
+    .admin-vet-table td:nth-child(2), .admin-vet-table td:nth-child(3), .admin-vet-table td:nth-child(4) { overflow-wrap: anywhere; }
+    .admin-vet-table .pill-users { min-width: 115px; flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap; }
+    .admin-vet-table .badge { flex-shrink: 0; white-space: nowrap; }
+    .admin-vet-table th:nth-child(6), .admin-vet-table td:nth-child(6),
+    .admin-vet-table th:nth-child(7), .admin-vet-table td:nth-child(7) { text-align: center; }
+    .admin-vet-sort { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; color: inherit; font: inherit; text-align: left; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+    .admin-vet-table th:nth-child(6) .admin-vet-sort { justify-content: center; }
+    .admin-vet-sort:hover { color: var(--green); }
+    .admin-vet-sort i { font-size: 10px; opacity: .72; }
+    .admin-vet-sort:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 3px; }
+    .admin-vet-actions { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; white-space: nowrap; }
+    .admin-vet-actions .btn { flex: 0 0 auto; min-width: 0; padding: 5px 6px !important; font-size: 11px !important; white-space: nowrap; }
+    @media (max-width: 1100px) {
+        .admin-vet-table { min-width: 1200px; }
+    }
+</style>
 
 <script>
 const provincesData = <?= json_encode($provincesCities, JSON_UNESCAPED_UNICODE) ?>;
@@ -410,6 +448,44 @@ document.getElementById('genPass').addEventListener('click', function () {
     for (let i = chars.length - 1; i > 0; i--) { const j = rnd(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
     document.getElementById('newClinicPass').value = chars.join('');
 });
+
+(function () {
+    const table = document.getElementById('adminVetTable');
+    const body = table?.querySelector('tbody');
+    const buttons = Array.from(document.querySelectorAll('[data-vet-sort]'));
+    const rows = Array.from(body?.querySelectorAll('tr[data-vet-sort-row]') || []);
+    if (!body || !buttons.length || !rows.length) return;
+
+    const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+    const numericKeys = new Set(['id', 'users']);
+    let activeKey = 'name';
+    let direction = 'asc';
+
+    function sortRows() {
+        const datasetKey = 'sort' + activeKey.charAt(0).toUpperCase() + activeKey.slice(1);
+        rows.sort((a, b) => {
+            const left = a.dataset[datasetKey] || '';
+            const right = b.dataset[datasetKey] || '';
+            const comparison = numericKeys.has(activeKey) ? Number(left) - Number(right) : collator.compare(left, right);
+            return direction === 'asc' ? comparison : -comparison;
+        }).forEach(row => body.appendChild(row));
+
+        buttons.forEach(button => {
+            const selected = button.dataset.vetSort === activeKey;
+            button.closest('th')?.setAttribute('aria-sort', selected ? (direction === 'asc' ? 'ascending' : 'descending') : 'none');
+            const icon = button.querySelector('i');
+            if (icon) icon.className = 'fa-solid ' + (selected ? (direction === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort');
+        });
+    }
+
+    buttons.forEach(button => button.addEventListener('click', function () {
+        const nextKey = button.dataset.vetSort;
+        if (nextKey === activeKey) direction = direction === 'asc' ? 'desc' : 'asc';
+        else { activeKey = nextKey; direction = 'asc'; }
+        sortRows();
+    }));
+    sortRows();
+})();
 </script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

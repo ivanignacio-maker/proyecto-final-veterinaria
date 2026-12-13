@@ -43,20 +43,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $filter = (string)($_GET['estado'] ?? 'nueva');
-if (!in_array($filter, ['nueva', 'registrada', 'descartada', 'pago_pendiente', 'todas'], true)) {
+if (!in_array($filter, ['nueva', 'registrada', 'descartada', 'pago_pendiente', 'pago_registrado', 'todas'], true)) {
     $filter = 'nueva';
 }
 
-$counts = ['nueva' => 0, 'registrada' => 0, 'descartada' => 0, 'pago_pendiente' => 0];
+$counts = ['nueva' => 0, 'registrada' => 0, 'descartada' => 0, 'pago_pendiente' => 0, 'pago_registrado' => 0];
 foreach ($pdo->query('SELECT status, COUNT(*) n FROM plan_requests GROUP BY status')->fetchAll() as $c) {
     $counts[$c['status']] = (int)$c['n'];
 }
 $counts['pago_pendiente'] = (int)$pdo->query("SELECT COUNT(*) FROM plan_requests WHERE payment_status = 'pendiente'")->fetchColumn();
+$counts['pago_registrado'] = (int)$pdo->query("SELECT COUNT(*) FROM plan_requests WHERE payment_status = 'aprobado'")->fetchColumn();
 
 if ($filter === 'todas') {
     $rows = $pdo->query('SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id ORDER BY pr.id DESC LIMIT 200')->fetchAll();
 } elseif ($filter === 'pago_pendiente') {
     $q = $pdo->query("SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id WHERE pr.payment_status = 'pendiente' ORDER BY pr.id DESC LIMIT 200");
+    $rows = $q->fetchAll();
+} elseif ($filter === 'pago_registrado') {
+    $q = $pdo->query("SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id WHERE pr.payment_status = 'aprobado' ORDER BY pr.id DESC LIMIT 200");
     $rows = $q->fetchAll();
 } else {
     $q = $pdo->prepare('SELECT pr.*, c.name AS registered_clinic FROM plan_requests pr LEFT JOIN clinics c ON c.id = pr.clinic_id WHERE pr.status = ? ORDER BY pr.id DESC LIMIT 200');
@@ -82,6 +86,7 @@ require __DIR__ . '/../includes/header.php';
             <a class="btn <?= $filter === $k ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=' . $k) ?>"><?= e($label) ?> (<?= $counts[$k] ?>)</a>
         <?php endforeach; ?>
         <a class="btn <?= $filter === 'pago_pendiente' ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=pago_pendiente') ?>">Pago pendiente (<?= $counts['pago_pendiente'] ?>)</a>
+        <a class="btn <?= $filter === 'pago_registrado' ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=pago_registrado') ?>">Pago registrado (<?= $counts['pago_registrado'] ?>)</a>
         <a class="btn <?= $filter === 'todas' ? 'primary' : 'secondary' ?> btn-sm" href="<?= url('admin/solicitudes.php?estado=todas') ?>">Todas</a>
     </div>
 </div>
@@ -138,7 +143,7 @@ require __DIR__ . '/../includes/header.php';
                         <i class="fa-solid fa-building-circle-check" style="margin-right: 6px;"></i>Registrar veterinaria
                     </a>
                 <?php else: ?>
-                    <a class="btn secondary btn-sm" href="<?= url('admin/veterinarias.php?solicitud=' . (int)$r['id']) ?>" data-ask="Esta solicitud todavía no tiene el pago aprobado. ¿Querés registrarla igual?">
+                    <a class="btn secondary btn-sm" href="<?= url('admin/veterinarias.php?solicitud=' . (int)$r['id']) ?>" data-confirm="Esta solicitud todavía no tiene el pago aprobado. ¿Querés registrarla igual?" data-confirm-title="Registrar solicitud" data-confirm-label="Registrar igual">
                         Registrar igual (sin pago)
                     </a>
                     <form method="post" data-no-demo-prefill="true" style="display: flex; gap: 6px; margin: 0;">
@@ -146,14 +151,14 @@ require __DIR__ . '/../includes/header.php';
                         <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                         <input type="hidden" name="action" value="marcar_pagada">
                         <input type="text" name="note" maxlength="255" placeholder="Ej. Transferencia 03/11" style="margin: 0; font-size: 13px; padding: 6px 10px; min-width: 190px;">
-                        <button class="btn secondary btn-sm" type="submit" data-ask="¿Confirmás que recibiste el pago por fuera de Mercado Pago?">Marcar como pagada</button>
+                        <button class="btn secondary btn-sm" type="submit" data-confirm="¿Confirmás que recibiste el pago por fuera de Mercado Pago?" data-confirm-title="Registrar pago" data-confirm-label="Confirmar pago">Marcar como pagada</button>
                     </form>
                 <?php endif; ?>
                 <form method="post" style="margin: 0;">
                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                     <input type="hidden" name="action" value="descartar">
-                    <button class="btn secondary btn-sm" type="submit" data-ask="¿Descartar esta solicitud?">Descartar</button>
+                    <button class="btn danger btn-sm" type="submit" data-confirm="¿Descartar esta solicitud? Podés reabrirla más adelante." data-confirm-title="Descartar solicitud" data-confirm-label="Descartar" data-confirm-variant="danger">Descartar</button>
                 </form>
             <?php elseif ($r['status'] === 'registrada' && $r['clinic_id']): ?>
                 <a class="btn secondary btn-sm" href="<?= url('admin/editar_veterinaria.php?id=' . (int)$r['clinic_id']) ?>">
@@ -170,15 +175,5 @@ require __DIR__ . '/../includes/header.php';
         </div>
     </div>
 <?php endforeach; ?>
-
-<script>
-// Pide confirmación antes de las acciones marcadas con data-ask (enlaces y botones de formulario).
-document.addEventListener('click', function (ev) {
-    const el = ev.target.closest('[data-ask]');
-    if (el && !window.confirm(el.getAttribute('data-ask'))) {
-        ev.preventDefault();
-    }
-});
-</script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

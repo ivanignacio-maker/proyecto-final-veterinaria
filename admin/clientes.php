@@ -259,7 +259,7 @@ require __DIR__ . '/../includes/header.php';
 
             <div>
                 <label>Contraseña de acceso (opcional)</label>
-                <input type="password" name="password" minlength="8" placeholder="Vacía = se genera una segura" title="<?= e(password_policy_hint()) ?>" autocomplete="new-password">
+                <input type="text" name="password" minlength="8" placeholder="Vacía = se genera una segura" title="<?= e(password_policy_hint()) ?>" autocomplete="new-password">
                 <small class="muted" style="display: block; margin-top: 4px; font-size: 12px;"><?= e(password_policy_hint()) ?></small>
             </div>
         </div>
@@ -378,7 +378,7 @@ require __DIR__ . '/../includes/header.php';
                                         $deleteConfirm .= ' Esta acción no se puede deshacer.';
                                     }
                                 ?>
-                                <form method="post" style="display: inline; margin: 0;" data-confirm="<?= e($deleteConfirm) ?>" onsubmit="return confirm(this.dataset.confirm);">
+                                <form method="post" style="display: inline; margin: 0;" data-confirm="<?= e($deleteConfirm) ?>" data-confirm-title="Eliminar tutor" data-confirm-label="Eliminar tutor" data-confirm-variant="danger">
                                     <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="action" value="delete_client">
                                     <input type="hidden" name="client_id" value="<?= (int)$c['id'] ?>">

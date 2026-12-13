@@ -5,6 +5,7 @@ $motivoSel  = $motivoSel  ?? '';
 $motivoOtro = $motivoOtro ?? '';
 ?>
 <label for="turnoMotivo">Motivo de la consulta</label>
+<style>.turno-motivo-otro[hidden] { display: none !important; }</style>
 <select id="turnoMotivo" name="reason_option" required>
     <option value="">Seleccioná un motivo</option>
     <?php foreach (APPOINTMENT_REASONS as $m): ?>
@@ -12,7 +13,7 @@ $motivoOtro = $motivoOtro ?? '';
     <?php endforeach; ?>
     <option value="<?= e(APPOINTMENT_REASON_OTHER) ?>" <?= $motivoSel === APPOINTMENT_REASON_OTHER ? 'selected' : '' ?>>Otro (especificar)</option>
 </select>
-<input id="turnoMotivoOtro" name="reason_other" value="<?= e($motivoOtro) ?>" maxlength="<?= APPOINTMENT_REASON_MAX ?>"
+<input id="turnoMotivoOtro" class="turno-motivo-otro" name="reason_other" value="<?= e($motivoOtro) ?>" maxlength="<?= APPOINTMENT_REASON_MAX ?>"
        placeholder="Escribí el motivo de la consulta" aria-label="Otro motivo" style="margin-top: 8px;"
        <?= $motivoSel === APPOINTMENT_REASON_OTHER ? 'required' : 'hidden' ?>>
 <script>

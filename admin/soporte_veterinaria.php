@@ -265,7 +265,7 @@ require __DIR__ . '/../includes/header.php';
                                 </button>
                             </td>
                             <td>
-                                <form method="post" onsubmit="return confirm('¿Eliminar este insumo del inventario? El historial clínico se conservará.');">
+                                <form method="post" data-confirm="¿Eliminar este insumo del inventario? El historial clínico se conservará." data-confirm-title="Eliminar producto" data-confirm-label="Eliminar" data-confirm-variant="danger">
                                     <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
                                     <input type="hidden" name="clinic_id" value="<?= $clinicId ?>">
                                     <input type="hidden" name="medication_id" value="<?= (int)$item['id'] ?>">

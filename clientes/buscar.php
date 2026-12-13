@@ -49,7 +49,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="combined-search-grid">
         <section class="card combined-search-card">
             <h2><i class="fa-solid fa-user" style="color: var(--green); margin-right: 6px;"></i>Buscar cliente</h2>
-            <form method="get">
+            <form method="get" id="clientSearchForm">
                 <?php if ($term !== ''): ?>
                     <input type="hidden" name="q" value="<?= e($term) ?>">
                 <?php endif; ?>
@@ -59,11 +59,15 @@ require __DIR__ . '/../includes/header.php';
                     <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
                 </div>
             </form>
+            <div class="recent-searches" id="recentClientSearches" hidden>
+                <span class="recent-searches-label">Buscados recientemente</span>
+                <div class="recent-searches-items" aria-label="Tres búsquedas recientes de clientes"></div>
+            </div>
         </section>
 
         <section class="card combined-search-card">
             <h2><i class="fa-solid fa-paw" style="color: var(--green); margin-right: 6px;"></i>Buscar mascota</h2>
-            <form method="get">
+            <form method="get" id="petSearchForm">
                 <?php if ($dni !== ''): ?>
                     <input type="hidden" name="dni" value="<?= e($dni) ?>">
                 <?php endif; ?>
@@ -73,6 +77,10 @@ require __DIR__ . '/../includes/header.php';
                     <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
                 </div>
             </form>
+            <div class="recent-searches" id="recentPetSearches" hidden>
+                <span class="recent-searches-label">Buscados recientemente</span>
+                <div class="recent-searches-items" aria-label="Tres búsquedas recientes de mascotas"></div>
+            </div>
         </section>
     </div>
 
@@ -136,5 +144,59 @@ require __DIR__ . '/../includes/header.php';
         <?php endif; ?>
     </div>
 <?php endif; ?>
+
+<style>
+    .recent-searches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .recent-searches[hidden] { display: none !important; }
+    .recent-searches-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .recent-searches-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .recent-search-chip { margin: 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+    .recent-search-chip:hover { border-color: var(--green); color: var(--green); }
+</style>
+<script>
+(function () {
+    const searchScope = <?= json_encode('vetcare-search-' . (int)$_SESSION['clinic_id']) ?>;
+    const searches = [
+        { input: 'dni_input', container: 'recentClientSearches', param: 'dni', storage: searchScope + '-clients' },
+        { input: 'pet_search_input', container: 'recentPetSearches', param: 'q', storage: searchScope + '-pets' }
+    ];
+
+    function readRecent(key) {
+        try {
+            const parsed = JSON.parse(sessionStorage.getItem(key) || '[]');
+            return Array.isArray(parsed) ? parsed.filter(value => typeof value === 'string').slice(0, 3) : [];
+        } catch (_) { return []; }
+    }
+
+    searches.forEach(function (search) {
+        const input = document.getElementById(search.input);
+        const container = document.getElementById(search.container);
+        const items = container?.querySelector('.recent-searches-items');
+        if (!input || !container || !items) return;
+
+        let recent = readRecent(search.storage);
+        const current = new URLSearchParams(window.location.search).get(search.param)?.trim() || '';
+        if (current) {
+            recent = [current, ...recent.filter(value => value !== current)].slice(0, 3);
+            try { sessionStorage.setItem(search.storage, JSON.stringify(recent)); } catch (_) { /* La lista reciente es opcional. */ }
+        }
+
+        container.hidden = recent.length === 0;
+        recent.forEach(function (value) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'recent-search-chip';
+            chip.textContent = value;
+            chip.addEventListener('click', function () {
+                const url = new URL(window.location.href);
+                url.search = '';
+                url.searchParams.set(search.param, value);
+                window.location.href = url.toString();
+            });
+            items.appendChild(chip);
+        });
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>
