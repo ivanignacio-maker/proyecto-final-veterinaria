@@ -2676,3 +2676,216 @@ body.attachment-viewer-open {
     transform: scale(1.12) !important;
     background: var(--green-dark) !important;
 }
+
+/* Botón para completar datos de muestra en los portales */
+.demo-prefill-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+}
+
+.btn-demo-prefill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 4px 8px;
+    border: 1px solid #d4a900;
+    border-radius: 7px;
+    background: #ffd84d;
+    color: #3d3100;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 2px 7px rgba(151, 117, 0, .16);
+    transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+.btn-demo-prefill:hover {
+    transform: translateY(-1px);
+    background: #ffcf24;
+    box-shadow: 0 4px 12px rgba(151, 117, 0, .22);
+}
+
+.btn-demo-prefill:focus-visible {
+    outline: 3px solid rgba(35, 119, 101, .35);
+    outline-offset: 2px;
+}
+
+.btn-demo-prefill:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.demo-prefill-status {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Listado de equipo: tabla y acciones alineadas con las tarjetas del portal */
+.veterinary-users-card { padding: 24px; }
+
+.veterinary-users-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 18px;
+    font-size: 19px;
+}
+
+.veterinary-users-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.veterinary-users-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.veterinary-users-table thead th {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.veterinary-users-table thead th:first-child { border-top-left-radius: 13px; }
+.veterinary-users-table thead th:last-child { border-top-right-radius: 13px; }
+.veterinary-users-table thead th.actions-heading { text-align: right; }
+
+.veterinary-users-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+}
+
+.veterinary-users-table tbody tr:last-child td { border-bottom: 0; }
+.veterinary-users-table tbody tr:hover { background: var(--paper); }
+.veterinary-users-table tbody tr.is-inactive { background: var(--paper); }
+.veterinary-users-table tbody tr.is-inactive:hover { opacity: .88; }
+
+.veterinary-user-identity { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+.veterinary-user-avatar { width: 38px; height: 38px; flex: 0 0 38px; overflow: hidden; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); }
+.veterinary-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.veterinary-user-meta { min-width: 0; }
+.veterinary-user-name { color: var(--ink); font-size: 14px; }
+
+.veterinary-user-current {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.veterinary-user-id { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+.veterinary-user-email-cell { font-size: 13px; }
+.veterinary-user-email { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.veterinary-user-email:hover { color: var(--green); text-decoration: underline; }
+
+.veterinary-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.veterinary-role-badge i { font-size: 11px; }
+.veterinary-role-badge.role-owner { border-color: #bbf7d0; background: #dcfce7; color: #15803d; }
+.veterinary-role-badge.role-doctor { border-color: #bfdbfe; background: #dbeafe; color: #1d4ed8; }
+.veterinary-role-badge.role-reception { border-color: #e9d5ff; background: #f3e8ff; color: #7e22ce; }
+
+.veterinary-user-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.veterinary-user-status.is-active { color: #166534; }
+.veterinary-user-status.is-active i { color: #22c55e; }
+.veterinary-user-status.is-inactive { color: #991b1b; }
+.veterinary-user-status.is-inactive i { color: #ef4444; }
+
+.veterinary-user-actions-cell { text-align: right; white-space: nowrap; }
+.veterinary-user-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.veterinary-user-actions .btn { white-space: nowrap; }
+
+@media (max-width: 700px) {
+    .veterinary-users-card { padding: 18px; }
+    .veterinary-user-actions { gap: 6px; }
+}
+
+/* Tarjetas de archivos compartidos en los historiales clínicos */
+.shared-attachments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+.shared-attachment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+}
+
+.shared-attachment-info { flex: 1 1 300px; min-width: 0; }
+
+.shared-attachment-name {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.shared-attachment-name i { flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+.shared-attachment-name i.file-pdf { color: #dc2626; }
+.shared-attachment-meta { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+.shared-attachment-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+}
+
+.shared-attachment-actions .btn { min-height: 40px; padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+.shared-attachment-delete-form { display: inline-flex; margin: 0; }
+
+@media (max-width: 620px) {
+    .shared-attachment-row { align-items: flex-start; flex-direction: column; }
+    .shared-attachment-actions { justify-content: flex-start; width: 100%; }
+}

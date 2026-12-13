@@ -1648,10 +1648,10 @@ width: 48px;
 }
 
 .price-currency {
-    font: 700 20px 'Manrope', sans-serif;
+    font: 700 16px 'Manrope', sans-serif;
     color: var(--ink);
-    vertical-align: top;
-    margin-right: 2px;
+    vertical-align: 7px;
+    margin-right: 7px;
 }
 
 .price-amount {
@@ -1665,6 +1665,41 @@ width: 48px;
     font-size: 13px;
     color: var(--muted);
     font-weight: 500;
+}
+
+.price-total-note {
+    margin: -12px 0 8px;
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.price-reference-note {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Estampado geométrico del área de administración. */
+body.admin-portal {
+    isolation: isolate;
+}
+
+.admin-background-pattern {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: url('admin-pattern.avif') center top / 520px auto repeat;
+    filter: invert(1);
+    opacity: .12;
+}
+
+body.admin-portal > main,
+body.admin-portal > footer.public-footer {
+    position: relative;
+    z-index: 1;
 }
 
 .pricing-features-list {
@@ -3154,6 +3189,12 @@ body.veterinary-portal > footer {
     z-index: 1;
 }
 
+/* El visor de adjuntos vive dentro de main; sube su capa por encima del header fijo mientras está abierto. */
+body.attachment-viewer-open > main {
+    position: relative;
+    z-index: 10001;
+}
+
 body.client-portal > footer,
 body.veterinary-portal > footer {
     background: transparent;
@@ -3172,6 +3213,99 @@ body.veterinary-portal > footer {
 
 @media (prefers-reduced-motion: reduce) {
     .vet-search-results { animation: none; }
+}
+
+/* Una pantalla reúne las búsquedas veterinarias de clientes y mascotas. */
+.combined-search-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.combined-search-card {
+    margin: 0;
+    padding: 22px;
+}
+
+.combined-search-card h2 {
+    margin: 0 0 14px;
+}
+
+.combined-search-form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.combined-search-form-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.combined-search-form-row button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.combined-search-result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+}
+
+.combined-search-result-title {
+    color: var(--ink);
+    font: 800 16px 'Manrope', sans-serif;
+}
+
+.combined-search-result-title > i { color: var(--green); margin-right: 6px; }
+.combined-search-result-title .muted { font: 600 13px 'DM Sans', sans-serif; }
+.combined-search-result-meta { margin-top: 4px; font-size: 13px; }
+
+.combined-search-pet-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.combined-search-pet-info img {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.combined-search-empty {
+    padding: 16px;
+    border: 1px solid #f6e0b5;
+    border-radius: 12px;
+    background: #fffbf0;
+    color: #8f6208;
+}
+
+.combined-search-empty p { margin: 0 0 10px; }
+.combined-search-empty p:only-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+    .combined-search-grid { grid-template-columns: 1fr; }
+    .combined-search-result-row { align-items: flex-start; flex-direction: column; }
+    .combined-search-result-row > .btn { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .combined-search-form-row { align-items: stretch; flex-direction: column; }
+    .combined-search-form-row button { width: 100%; }
+    .combined-search-card { padding: 18px; }
 }
 
 @media (max-width: 768px) {

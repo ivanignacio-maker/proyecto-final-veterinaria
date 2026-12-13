@@ -180,12 +180,12 @@ require __DIR__ . '/../includes/header.php';
                 
                 <div style="border-top: 1px solid var(--line); padding-top: 18px; margin-top: 16px;">
                     <h4 style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--ink);">
-                        <i class="fa-solid fa-paperclip" style="color: var(--green); margin-right: 6px;"></i>Documentos y estudios adjuntos
+                        <i class="fa-solid fa-paperclip" style="color: var(--green); margin-right: 6px;"></i>Archivos y documentos adjuntos
                     </h4>
                     
                     <?php 
                     $qf = db()->prepare("
-                        SELECT id, original_name, mime_type, created_at 
+                        SELECT id, original_name, mime_type, created_at, uploaded_by, uploader_id
                         FROM consultation_files 
                         WHERE consultation_id = ? 
                         ORDER BY created_at DESC
@@ -195,18 +195,46 @@ require __DIR__ . '/../includes/header.php';
                     ?>
                     
                     <?php if ($archivos): ?>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <div class="shared-attachments-list">
                             <?php foreach ($archivos as $f): ?>
-                                <a class="btn secondary btn-sm js-attachment-preview"
-                                   href="<?= url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1') ?>"
-                                   data-preview-url="<?= url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1') ?>"
-                                   data-download-url="<?= url('archivo_consulta.php?id=' . (int)$f['id'] . '&download=1') ?>"
-                                   data-file-name="<?= e($f['original_name']) ?>"
-                                   data-file-type="<?= e($f['mime_type']) ?>"
-                                   aria-haspopup="dialog">
-                                    <i class="fa-solid <?= $f['mime_type'] === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image' ?>" style="color: <?= $f['mime_type'] === 'application/pdf' ? '#dc2626' : 'var(--green)' ?>; margin-right: 4px;"></i> <?= e($f['original_name']) ?>
-                                    <span class="muted" style="font-size: 11px;">(<?= date('d/m/y', strtotime($f['created_at'])) ?>)</span>
-                                </a>
+                                <?php
+                                    $previewUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&preview=1');
+                                    $downloadUrl = url('archivo_consulta.php?id=' . (int)$f['id'] . '&download=1');
+                                    $isPdf = $f['mime_type'] === 'application/pdf';
+                                    $fileIcon = $isPdf ? 'fa-file-pdf' : 'fa-file-image';
+                                    $uploadedByLabel = ($f['uploaded_by'] ?? '') === 'cliente' ? 'tutor' : 'veterinaria';
+                                ?>
+                                <div class="shared-attachment-row">
+                                    <div class="shared-attachment-info">
+                                        <strong class="shared-attachment-name"><i class="fa-solid <?= e($fileIcon) ?><?= $isPdf ? ' file-pdf' : '' ?>" aria-hidden="true"></i><?= e($f['original_name']) ?></strong>
+                                        <div class="shared-attachment-meta">Subido el <?= e(date('Y-m-d H:i:s', strtotime($f['created_at']))) ?> por <?= e($uploadedByLabel) ?></div>
+                                    </div>
+                                    <div class="shared-attachment-actions">
+                                        <a class="btn secondary btn-sm js-attachment-preview"
+                                           href="<?= e($previewUrl) ?>"
+                                           data-preview-url="<?= e($previewUrl) ?>"
+                                           data-download-url="<?= e($downloadUrl) ?>"
+                                           data-file-name="<?= e($f['original_name']) ?>"
+                                           data-file-type="<?= e($f['mime_type']) ?>"
+                                           aria-haspopup="dialog">
+                                            <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver
+                                        </a>
+                                        <a class="btn secondary btn-sm" href="<?= e($downloadUrl) ?>" download>
+                                            <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar
+                                        </a>
+                                        <?php if (($f['uploaded_by'] ?? '') === 'cliente' && (int)$f['uploader_id'] === (int)$clientId): ?>
+                                            <form method="post" class="shared-attachment-delete-form" action="<?= e(url('cliente/subir_archivo.php')) ?>">
+                                                <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
+                                                <input type="hidden" name="action" value="delete_attachment">
+                                                <input type="hidden" name="consultation_id" value="<?= (int)$r['id'] ?>">
+                                                <input type="hidden" name="attachment_id" value="<?= (int)$f['id'] ?>">
+                                                <button class="btn danger btn-sm" type="submit" data-confirm="¿Querés eliminar este archivo adjunto? Esta acción no se puede deshacer.">
+                                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
@@ -315,7 +343,7 @@ require __DIR__ . '/../includes/header.php';
         </p>
 
         <!-- Formulario para Agregar Nuevo Dueño -->
-        <form id="formAddCoOwner" style="display: flex; gap: 8px; margin-bottom: 20px;">
+        <form id="formAddCoOwner" data-no-demo-prefill="true" style="display: flex; gap: 8px; margin-bottom: 20px;">
             <input type="text" id="coOwnerDniInput" placeholder="Ingresá número de DNI..." required inputmode="numeric" style="margin: 0; flex: 1; font-size: 14px;">
             <button type="submit" class="btn primary" id="btnAddCoOwner" style="flex-shrink: 0;">
                 <i class="fa-solid fa-user-plus" style="margin-right: 4px;"></i> Asignar

@@ -370,9 +370,6 @@ require __DIR__ . '/../includes/header.php';
                                 <a class="btn primary btn-sm" style="padding: 6px 12px !important; font-size: 12px !important;" href="<?= url('admin/editar_cliente.php?id=' . (int)$c['id']) ?>">
                                     <i class="fa-solid fa-pen-to-square" style="margin-right: 4px;"></i> Editar
                                 </a>
-                                <a class="btn secondary btn-sm" style="padding: 6px 10px !important; font-size: 12px !important;" href="<?= url('clientes/ver.php?id=' . (int)$c['id']) ?>" title="Ver historial y ficha clínica" target="_blank">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </a>
                                 <?php
                                     $deleteConfirm = '¿Eliminar permanentemente a ' . format_name($c['full_name']) . ' (ID #' . (int)$c['id'] . ')?';
                                     if ((int)$c['pets_count'] > 0) {

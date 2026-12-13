@@ -433,7 +433,7 @@ require __DIR__ . '/../includes/header.php';
      MODAL: EDITAR DATOS DE LA MASCOTA (Interacción Front End)
      ========================================================================= -->
 <div id="modalEditPet" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; place-items: center; padding: 20px;">
-    <div class="modal-window" style="background: #ffffff; border-radius: 20px; max-width: 500px; width: 100%; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;">
+    <div class="modal-window" style="background: var(--white); color: var(--ink); border-radius: 20px; max-width: 500px; width: 100%; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0; font-size: 20px; color: var(--ink);">
                 <i class="fa-solid fa-paw" style="color: var(--green); margin-right: 8px;"></i>Editar datos de la mascota
@@ -913,7 +913,6 @@ document.getElementById('formConfirmDeletePet').addEventListener('submit', async
     const errorMsg = document.getElementById('deletePetErrorMsg');
     const errorText = document.getElementById('deletePetErrorText');
     const petId = document.getElementById('deletePetId').value;
-    const reason = document.getElementById('deletePetReason').value;
     const dni = (document.getElementById('deletePetDni')?.value || '').trim();
 
     if (!dni) {
@@ -930,7 +929,7 @@ document.getElementById('formConfirmDeletePet').addEventListener('submit', async
         const resp = await fetch('<?= url("cliente/api_eliminar_mascota.php") ?>', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pet_id: petId, reason: reason, dni: dni })
+            body: JSON.stringify({ pet_id: petId, dni: dni })
         });
 
         const json = await resp.json();
@@ -1154,7 +1153,7 @@ setupPetAvatarLivePreview({
         <p class="muted" style="margin: 0 0 18px; font-size: 13.5px; line-height: 1.5;">
             Ingresá el DNI de otra persona para que también figure como dueño/a y pueda acceder a su libreta sanitaria digital.
         </p>
-        <form id="formAddCoOwner" style="display: flex; gap: 8px; margin-bottom: 20px;">
+        <form id="formAddCoOwner" data-no-demo-prefill="true" style="display: flex; gap: 8px; margin-bottom: 20px;">
             <input type="text" id="coOwnerDniInput" placeholder="Ingresá número de DNI..." required inputmode="numeric" style="margin: 0; flex: 1; font-size: 14px;">
             <button type="submit" class="btn primary" id="btnAddCoOwner" style="flex-shrink: 0;">
                 <i class="fa-solid fa-user-plus" style="margin-right: 4px;"></i> Asignar

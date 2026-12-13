@@ -326,6 +326,23 @@ function ensure_tables_auto_increment(): void {
 }
 ensure_tables_auto_increment();
 
+function ensure_medication_created_at_column(): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $column = db()->query("SHOW COLUMNS FROM medications LIKE 'created_at'")->fetch();
+        if (!$column) {
+            db()->exec('ALTER TABLE medications ADD COLUMN created_at TIMESTAMP NULL DEFAULT NULL AFTER last_restock_quantity');
+            db()->exec('UPDATE medications SET created_at = updated_at WHERE created_at IS NULL');
+            db()->exec('ALTER TABLE medications MODIFY created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP');
+        }
+    } catch (Throwable $e) {
+        error_log('Schema ensure medication created_at: ' . $e->getMessage());
+    }
+}
+ensure_medication_created_at_column();
+
 // ============================================================================
 // Asegurar tablas de Co-tutores y Códigos de Acceso Clínico
 // ============================================================================
@@ -440,11 +457,36 @@ function generate_pet_access_code(int $petId, int $clientId): string {
     return $code;
 }
 
+// Código temporal para demostraciones veterinarias. No reemplaza el código
+// activo que haya generado el tutor y queda identificado como código de ejemplo.
+function generate_pet_demo_access_code(int $petId, int $clientId): string {
+    $invalidateDemoCodes = db()->prepare("
+        UPDATE pet_access_codes
+        SET used_at = NOW()
+        WHERE pet_id = ?
+          AND action_type = 'demo_modify_history'
+          AND used_at IS NULL
+          AND expires_at >= NOW()
+    ");
+    $invalidateDemoCodes->execute([$petId]);
+
+    $code = (string)random_int(100000, 999999);
+    $expires = date('Y-m-d H:i:s', time() + (30 * 60));
+    $q = db()->prepare("
+        INSERT INTO pet_access_codes (pet_id, code, action_type, created_by_client_id, expires_at)
+        VALUES (?, ?, 'demo_modify_history', ?, ?)
+    ");
+    $q->execute([$petId, $code, $clientId, $expires]);
+
+    return $code;
+}
+
 // Devuelve el código vigente más reciente sin consumir para una mascota.
 function get_active_pet_access_code(int $petId): ?string {
     $q = db()->prepare("
         SELECT code FROM pet_access_codes
         WHERE pet_id = ?
+          AND action_type = 'modify_history'
           AND used_at IS NULL
           AND expires_at >= NOW()
         ORDER BY id DESC
@@ -456,14 +498,18 @@ function get_active_pet_access_code(int $petId): ?string {
 }
 
 // Verifica y consume un código de acceso otorgado por el tutor
-function verify_and_use_pet_access_code(int $petId, string $code, int $vetUserId): bool {
+function verify_and_use_pet_access_code(int $petId, string $code, int $vetUserId, bool $allowDemoCode = false): bool {
     $cleanCode = preg_replace('/\s+/', '', trim($code));
     if ($cleanCode === '') return false;
 
+    $actionFilter = $allowDemoCode
+        ? "action_type IN ('modify_history', 'demo_modify_history')"
+        : "action_type = 'modify_history'";
     $q = db()->prepare("
         SELECT id FROM pet_access_codes
         WHERE pet_id = ? 
           AND code = ? 
+          AND $actionFilter
           AND used_at IS NULL 
           AND expires_at >= NOW()
         ORDER BY id DESC
